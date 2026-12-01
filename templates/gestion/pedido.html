@@ -87,7 +87,7 @@
   </section>
 </div>
 
-<table class="tabla-pedido">
+<div class="tabla-scroll"><table class="tabla-pedido">
   <thead><tr><th>Producto</th><th>Cant.</th><th>Base</th><th>IVA</th><th>Total</th></tr></thead>
   <tbody>
     {% for i in pedido.items.all %}
@@ -99,7 +99,7 @@
     <tr><td colspan="4">IVA</td><td>{{ pedido.iva|pesos }}</td></tr>
     <tr class="tabla-total"><td colspan="4">Total</td><td>{{ pedido.total|pesos }}</td></tr>
   </tfoot>
-</table>
+</table></div>
 
 {% if perms.tienda.change_pedido %}
 <section class="bloque">

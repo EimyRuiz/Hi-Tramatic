@@ -5,7 +5,7 @@
 {% block descripcion %}{{ producto.descripcion|default:producto.nombre|truncatechars:155 }}{% endblock %}
 
 {% block contenido %}
-<section class="sec" style="padding-top: 32px">
+<section class="sec" style="padding-top: 25px">
   <svg class="arco" viewBox="0 0 900 900" aria-hidden="true" style="left: 38%; top: 0; width: 900px; opacity: .45"><path d="M30 760A460 460 0 0 1 820 70" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
   <div class="contenedor capa">
     <nav class="migas" aria-label="Ruta">
@@ -61,8 +61,8 @@
       </div>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px; margin-top: 32px">
-      <div class="glass" style="padding: 40px">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px; margin-top: 25px">
+      <div class="glass" style="padding: 31px">
         <p class="eyebrow">Ficha técnica</p>
         <dl class="ficha" style="margin-top: 20px">
           {% if producto.referencia %}<div><dt>Referencia</dt><dd>{{ producto.referencia }}</dd></div>{% endif %}
@@ -70,10 +70,10 @@
           <div><dt>Categoría</dt><dd>{{ producto.categoria.nombre }}</dd></div>
           <div><dt>Disponibilidad</dt><dd>{% if producto.stock > 5 %}En existencia{% elif producto.stock > 0 %}Últimas {{ producto.stock }} unidad{{ producto.stock|pluralize:"es" }}{% else %}Agotado{% endif %}</dd></div>
         </dl>
-        {% if producto.descripcion %}<p class="mini" style="margin-top: 28px">Descripción</p><div class="texto-largo" style="margin-top: 10px">{{ producto.descripcion|linebreaks }}</div>{% endif %}
+        {% if producto.descripcion %}<p class="mini" style="margin-top: 22px">Descripción</p><div class="texto-largo" style="margin-top: 10px">{{ producto.descripcion|linebreaks }}</div>{% endif %}
       </div>
       {% if compatibles %}
-      <div class="glass" style="padding: 40px">
+      <div class="glass" style="padding: 31px">
         <p class="eyebrow">Vehículos compatibles</p>
         <div class="tabla-scroll" style="margin-top: 20px">
           <table class="tabla tabla-compat">
@@ -83,7 +83,7 @@
         </div>
       </div>
       {% elif not es_personal %}
-      <a class="glass-osc lift" href="{% url 'citas:agendar' %}" style="padding: 40px; display: flex; flex-direction: column; gap: 14px">
+      <a class="glass-osc lift" href="{% url 'citas:agendar' %}" style="padding: 31px; display: flex; flex-direction: column; gap: 14px">
         <span class="ico ico-claro">{% icono "llave" "i-l" %}</span>
         <p class="h3" style="color: #fff; margin-top: 8px">¿Te lo instalamos?</p>
         <p class="txt">Agenda una cita y lo instalamos en el taller, con diagnóstico previo.</p>
@@ -93,7 +93,7 @@
     </div>
 
     {% if relacionados %}
-    <div class="cab-sec" style="margin-top: 96px; margin-bottom: 32px">
+    <div class="cab-sec" style="margin-top: 75px; margin-bottom: 25px">
       <div><p class="eyebrow">También en {{ producto.categoria.nombre }}</p><h2>Más repuestos <strong>para tu caja</strong></h2></div>
     </div>
     <div class="productos" data-reveal-grupo>{% for p in relacionados %}{% include "tienda/_tarjeta.html" %}{% endfor %}</div>

@@ -11,7 +11,7 @@
   <span class="badge badge-pedido-{{ pedido.estado }}">{{ pedido.estado_texto }}</span>
 </div>
 
-<div class="glass" style="border-radius: 36px">{% include "cuentas/_pedido_progreso.html" %}</div>
+<div class="glass" style="border-radius: 28px">{% include "cuentas/_pedido_progreso.html" %}</div>
 
 {% if pedido.nota_taller %}<p class="mensaje">{{ pedido.nota_taller|linebreaksbr }}</p>{% endif %}
 

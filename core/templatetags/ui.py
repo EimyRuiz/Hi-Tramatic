@@ -79,3 +79,14 @@ def icono(nombre, clases=""):
 def foto(archivo, que_va, tamano="", clases=""):
     ruta = f"img/fotos/{archivo}"
     return {"url": static(ruta) if finders.find(ruta) else "", "que_va": que_va, "tamano": tamano, "clases": clases}
+
+
+@register.simple_tag
+def estatico(ruta):
+    """URL de un archivo estático con su fecha de cambio (?v=...), para que el navegador
+    descargue la versión nueva cada vez que cambia el diseño en lugar de usar la vieja de su caché."""
+    import os
+
+    archivo = finders.find(ruta)
+    version = int(os.path.getmtime(archivo)) if archivo else 0
+    return f"{static(ruta)}?v={version}"

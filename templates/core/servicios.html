@@ -21,8 +21,8 @@
   <svg class="curva-roja" viewBox="0 0 1600 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C150 82 300 112 440 140H0Z" fill="#9b0426"/></svg>
 </section>
 
-<section class="sec" style="padding-top: 64px">
-  <div class="contenedor col" style="gap: 32px">
+<section class="sec" style="padding-top: 50px">
+  <div class="contenedor col" style="gap: 25px">
     {% for s in servicios %}
     <article id="{{ s.slug }}" class="glass lift servicio-bloque{% if forloop.counter|divisibleby:2 %} invertir{% endif %}" data-reveal>
       {% foto "servicio-"|add:s.slug|add:".jpg" s.titulo "1200 × 900" %}
@@ -49,9 +49,9 @@
       <p class="txt" style="max-width: 420px">El valor queda claro antes de empezar. Si hay que bajar la caja, la mano de obra depende de la marca del vehículo.</p>
     </div>
     <div class="g3" data-reveal-grupo>
-      <div class="glass lift" style="padding: 36px"><span class="circ circ-l c-osc" style="font-weight: 800; font-size: 20px">1</span><h3 style="margin-top: 28px">Diagnóstico</h3><p class="txt" style="margin-top: 10px">Primero se revisa el vehículo con scanner y, con ese resultado, se cotiza el trabajo.</p></div>
-      <div class="glass lift" style="padding: 36px"><span class="circ circ-l c-osc" style="font-weight: 800; font-size: 20px">2</span><h3 style="margin-top: 28px">Mano de obra</h3><p class="txt" style="margin-top: 10px">Si hay que bajar la caja, se cobra la mano de obra. Su valor depende de la marca del vehículo.</p></div>
-      <div class="glass-osc lift" style="padding: 36px"><span class="circ circ-l c-rojo" style="font-weight: 800; font-size: 20px">3</span><h3 style="margin-top: 28px">{{ TALLER.garantia_meses }} meses de garantía</h3><p class="txt" style="margin-top: 10px">Las reparaciones de caja quedan respaldadas por {{ TALLER.garantia_meses }} meses.</p></div>
+      <div class="glass lift" style="padding: 28px"><span class="circ circ-l c-osc" style="font-weight: 800; font-size: 16px">1</span><h3 style="margin-top: 22px">Diagnóstico</h3><p class="txt" style="margin-top: 10px">Primero se revisa el vehículo con scanner y, con ese resultado, se cotiza el trabajo.</p></div>
+      <div class="glass lift" style="padding: 28px"><span class="circ circ-l c-osc" style="font-weight: 800; font-size: 16px">2</span><h3 style="margin-top: 22px">Mano de obra</h3><p class="txt" style="margin-top: 10px">Si hay que bajar la caja, se cobra la mano de obra. Su valor depende de la marca del vehículo.</p></div>
+      <div class="glass-osc lift" style="padding: 28px"><span class="circ circ-l c-rojo" style="font-weight: 800; font-size: 16px">3</span><h3 style="margin-top: 22px">{{ TALLER.garantia_meses }} meses de garantía</h3><p class="txt" style="margin-top: 10px">Las reparaciones de caja quedan respaldadas por {{ TALLER.garantia_meses }} meses.</p></div>
     </div>
   </div>
 </section>

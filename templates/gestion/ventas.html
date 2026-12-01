@@ -29,20 +29,20 @@
 <div class="bloques">
   <section class="bloque">
     <div class="bloque-cab"><h2>Por canal</h2></div>
-    <table class="tabla">
+    <div class="tabla-scroll"><table class="tabla">
       <thead><tr><th>Canal</th><th class="num">Pedidos</th><th class="num">Total</th></tr></thead>
       <tbody>{% for c in r.por_canal %}<tr><td>{{ c.nombre }}</td><td class="num">{{ c.pedidos }}</td><td class="num">{{ c.total|pesos }}</td></tr>{% endfor %}</tbody>
-    </table>
+    </table></div>
   </section>
   <section class="bloque">
     <div class="bloque-cab"><h2>Productos más vendidos</h2></div>
-    <table class="tabla">
+    <div class="tabla-scroll"><table class="tabla">
       <thead><tr><th>Producto</th><th class="num">Unidades</th><th class="num">Total</th></tr></thead>
       <tbody>
         {% for p in r.productos %}<tr><td>{{ p.nombre }}{% if p.referencia %}<small>{{ p.referencia }}</small>{% endif %}</td><td class="num">{{ p.unidades }}</td><td class="num">{{ p.total|pesos }}</td></tr>
         {% empty %}<tr><td colspan="3" class="vacio">Sin ventas en este período.</td></tr>{% endfor %}
       </tbody>
-    </table>
+    </table></div>
   </section>
 </div>
 

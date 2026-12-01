@@ -79,7 +79,7 @@
 <div class="bloques">
   <section class="bloque">
     <div class="bloque-cab"><h2>Pedidos</h2>{% if num_pedidos > 10 %}<a class="enlace" href="{% url 'gestion:pedidos' %}?q={{ u.email|urlencode }}">Ver los {{ num_pedidos }}</a>{% endif %}</div>
-    <table class="tabla">
+    <div class="tabla-scroll"><table class="tabla">
       <tbody>
         {% for p in pedidos %}
         <tr{% if p.estado == "cancelado" %} class="fila-inactiva"{% endif %}>
@@ -89,11 +89,11 @@
         </tr>
         {% empty %}<tr><td class="vacio">Sin pedidos.</td></tr>{% endfor %}
       </tbody>
-    </table>
+    </table></div>
   </section>
   <section class="bloque">
     <div class="bloque-cab"><h2>Citas</h2></div>
-    <table class="tabla">
+    <div class="tabla-scroll"><table class="tabla">
       <tbody>
         {% for c in citas %}
         <tr{% if c.estado == "cancelada" %} class="fila-inactiva"{% endif %}>
@@ -102,7 +102,7 @@
         </tr>
         {% empty %}<tr><td class="vacio">Sin citas.</td></tr>{% endfor %}
       </tbody>
-    </table>
+    </table></div>
   </section>
 </div>
 {% endblock %}

@@ -36,7 +36,7 @@
       </div>
 
       <div>
-        <div class="glass-osc" style="padding: 26px"><p class="mini" style="color: rgba(255,255,255,.7)">Día elegido</p><h2 class="h3" style="margin-top: 8px; text-transform: capitalize">{{ seleccionado|date:"l j \d\e F" }}</h2><p class="txt">{{ citas_dia|length }} cita{{ citas_dia|length|pluralize }}</p></div>
+        <div class="glass-osc" style="padding: 20px"><p class="mini" style="color: rgba(255,255,255,.7)">Día elegido</p><h2 class="h3" style="margin-top: 8px; text-transform: capitalize">{{ seleccionado|date:"l j \d\e F" }}</h2><p class="txt">{{ citas_dia|length }} cita{{ citas_dia|length|pluralize }}</p></div>
         {% for c in citas_dia %}
         <article class="cita">
           <div class="cita-fecha" aria-hidden="true"><span class="dia">{{ c.hora|time:"H:i" }}</span></div>

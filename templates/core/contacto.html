@@ -14,24 +14,24 @@
   <svg class="curva-roja" viewBox="0 0 1600 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C150 82 300 112 440 140H0Z" fill="#9b0426"/></svg>
 </section>
 
-<section class="sec" style="padding-top: 56px">
+<section class="sec" style="padding-top: 44px">
   <div class="contenedor contacto-grid">
     <div class="col" style="gap: 20px" data-reveal-grupo>
       <div class="g2" style="gap: 20px">
-        <div class="glass lift" style="padding: 30px">
+        <div class="glass lift" style="padding: 23px">
           <span class="ico">{% icono "ubicacion" "i-l" %}</span>
           <h2 class="h4" style="margin-top: 20px">Dirección</h2>
           <p class="txt" style="margin-top: 6px">{{ TALLER.direccion }}<br>{{ TALLER.ciudad }}</p>
           <a class="enlace" href="https://www.google.com/maps/search/?api=1&amp;query={{ TALLER.mapa_consulta|urlencode }}" target="_blank" rel="noopener" style="margin-top: 14px">Abrir en Google Maps {% icono "flecha-diag" "i-s" %}</a>
         </div>
-        <div class="glass lift" style="padding: 30px">
+        <div class="glass lift" style="padding: 23px">
           <span class="ico">{% icono "correo" "i-l" %}</span>
           <h2 class="h4" style="margin-top: 20px">Correo</h2>
           <a class="txt" href="mailto:{{ TALLER.correo }}" style="display: block; margin-top: 6px; color: #171417; font-weight: 700; overflow-wrap: anywhere">{{ TALLER.correo }}</a>
           <p class="pq" style="margin-top: 6px">Para cotizaciones con fotos o documentos.</p>
         </div>
       </div>
-      <div class="glass" style="padding: 30px">
+      <div class="glass" style="padding: 23px">
         <div class="dato"><span class="ico">{% icono "reloj" "i-l" %}</span><h2 class="h4">Horario de atención</h2></div>
         <dl class="horario" style="margin-top: 20px">
           {% for dia, horas in TALLER.horario %}
@@ -39,7 +39,7 @@
           {% endfor %}
         </dl>
       </div>
-      <div class="glass" style="padding: 30px">
+      <div class="glass" style="padding: 23px">
         <h2 class="h4">Redes</h2>
         <div class="fila" style="gap: 10px; margin-top: 16px">
           {% for red in TALLER.redes %}
@@ -52,7 +52,7 @@
     <div class="contacto-mapa" data-reveal>
       <iframe title="Ubicación de HI-TRAMATIC en Laureles, Medellín" src="https://www.google.com/maps?q={{ TALLER.mapa_consulta|urlencode }}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
       <div class="glass-osc contacto-wa">
-        <div><p class="mini" style="color: rgba(255,255,255,.7)">WhatsApp</p><p class="num" style="font-size: 30px; margin-top: 6px">{{ TALLER.telefono_visible }}</p></div>
+        <div><p class="mini" style="color: rgba(255,255,255,.7)">WhatsApp</p><p class="num" style="font-size: 24px; margin-top: 6px">{{ TALLER.telefono_visible }}</p></div>
         <a class="btn btn-rojo btn-lg" href="https://wa.me/{{ TALLER.whatsapp }}?text=Hola%20HI-TRAMATIC%2C%20quiero%20informaci%C3%B3n" target="_blank" rel="noopener">{% icono "whatsapp" %}Escribir ahora{% icono "flecha" "flecha" %}</a>
       </div>
     </div>

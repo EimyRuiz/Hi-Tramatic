@@ -8,7 +8,7 @@
   <svg class="arco" viewBox="0 0 900 900" aria-hidden="true" style="right: -80px; top: 10px; width: 720px"><path d="M30 700A460 460 0 0 1 800 70" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M120 820A520 520 0 0 1 880 160" fill="none" stroke="currentColor" stroke-width=".7" opacity=".6"/></svg>
   <div class="contenedor capa">
     <nav class="migas" aria-label="Ruta"><a href="{% url 'core:inicio' %}">Inicio</a><span aria-hidden="true">/</span>{% if actual %}<a href="{% url 'tienda:catalogo' %}">Tienda</a><span aria-hidden="true">/</span><span aria-current="page">{{ actual.nombre }}</span>{% else %}<span aria-current="page">Tienda</span>{% endif %}</nav>
-    <div class="entre" style="align-items: flex-end; gap: 32px">
+    <div class="entre" style="align-items: flex-end; gap: 25px">
       <div>
         <p class="eyebrow">Tienda de repuestos</p>
         <h1>{% if actual %}{{ actual.nombre }}{% else %}Repuestos <strong>para tu caja</strong> automática{% endif %}</h1>
@@ -31,7 +31,7 @@
   <svg class="curva-roja" viewBox="0 0 1600 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C150 82 300 112 440 140H0Z" fill="#9b0426"/></svg>
 </section>
 
-<section class="sec" style="padding-top: 56px">
+<section class="sec" style="padding-top: 44px">
   <div class="contenedor tienda-grid">
     <aside class="tienda-filtros" aria-label="Categorías">
       <nav class="glass">
