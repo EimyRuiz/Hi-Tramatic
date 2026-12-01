@@ -1,0 +1,97 @@
+{% extends "gestion/base.html" %}
+{% load tienda_extras %}
+
+{% block titulo_gestion %}{{ producto.nombre }}{% endblock %}
+
+{% block gestion %}
+<p class="migas"><a href="{% url 'gestion:productos' %}">← Productos</a></p>
+<div class="panel-cab">
+  <div>
+    <p class="eyebrow">{{ producto.categoria.nombre }}{% if producto.referencia %} · {{ producto.referencia }}{% endif %}</p>
+    <h1>{{ producto.nombre }}</h1>
+  </div>
+  <div class="gestion-acciones">
+    {% if producto.activo %}<a class="btn btn-fantasma btn-sm" href="{{ producto.get_absolute_url }}" target="_blank" rel="noopener">Ver en la tienda</a>{% endif %}
+    {% if perms.tienda.change_producto %}
+    <a class="btn btn-linea btn-sm" href="{% url 'gestion:producto_editar' producto.pk %}">Editar</a>
+    <form method="post" action="{% url 'gestion:producto_activo' producto.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-fantasma btn-sm" type="submit">{% if producto.activo %}Ocultar de la tienda{% else %}Volver a mostrar{% endif %}</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if not producto.activo %}<p class="mensaje mensaje-warning">Este producto está oculto: no aparece en la tienda.</p>{% endif %}
+{% if producto.precio_base is not None and producto.stock_bajo %}<p class="mensaje mensaje-error">{% if producto.stock %}Quedan {{ producto.stock }} unidad{{ producto.stock|pluralize:"es" }} (alerta en {{ producto.stock_minimo }}).{% else %}Agotado.{% endif %}</p>{% endif %}
+
+<div class="producto-panel">
+  <div class="dato-caja">
+    <h2>Venta</h2>
+    <dl class="ficha">
+      {% if producto.precio_base is not None %}
+      <div><dt>Base</dt><dd>{{ producto.precio_base|pesos }}</dd></div>
+      <div><dt>IVA {{ producto.iva_porcentaje }} %</dt><dd>{{ producto.iva|pesos }}</dd></div>
+      <div><dt>Precio</dt><dd><strong>{{ producto.precio|pesos }}</strong></dd></div>
+      {% else %}
+      <div><dt>Precio</dt><dd>A consultar (no se vende en línea)</dd></div>
+      {% endif %}
+      <div><dt>Stock</dt><dd><strong class="stock{% if producto.stock_bajo %} stock-bajo{% endif %}">{{ producto.stock }}</strong> · alerta en {{ producto.stock_minimo }}</dd></div>
+      <div><dt>Marca</dt><dd>{{ producto.marca|default:"—" }}</dd></div>
+    </dl>
+  </div>
+
+  <div class="dato-caja">
+    <h2>Fotos</h2>
+    <div class="galeria-panel">
+      {% if producto.imagen %}<img src="{{ producto.imagen.url }}" alt="Foto principal">{% endif %}
+      {% for f in fotos %}<img src="{{ f.imagen.url }}" alt="">{% endfor %}
+      {% if not producto.imagen and not fotos %}<p class="vacio">Sin fotos.</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="dato-caja">
+    <h2>Vehículos compatibles</h2>
+    {% if compatibles %}
+    <ul class="compat-lista">{% for c in compatibles %}<li>{{ c }}</li>{% endfor %}</ul>
+    {% else %}<p class="vacio">Sin vehículos registrados.</p>{% endif %}
+    {% if producto.compatibilidad %}<p class="ayuda">{{ producto.compatibilidad }}</p>{% endif %}
+  </div>
+</div>
+
+{% if producto.descripcion %}<div class="texto-largo">{{ producto.descripcion|linebreaks }}</div>{% endif %}
+
+<section class="bloque">
+  <div class="bloque-cab"><h2>Inventario</h2></div>
+  {% if perms.tienda.change_producto %}
+  <form class="ajuste-stock" method="post" action="{% url 'gestion:producto_stock' producto.pk %}">
+    {% csrf_token %}
+    <div class="opciones">{% for op in ajuste.tipo %}<label class="opcion">{{ op.tag }} <span>{{ op.choice_label }}</span></label>{% endfor %}</div>
+    <div class="ajuste-fila">
+      <div class="campo"><label for="{{ ajuste.cantidad.id_for_label }}">{{ ajuste.cantidad.label }}</label>{{ ajuste.cantidad }}</div>
+      <div class="campo"><label for="{{ ajuste.nota.id_for_label }}">{{ ajuste.nota.label }}</label>{{ ajuste.nota }}</div>
+      <button class="btn btn-rojo btn-sm" type="submit">Ajustar stock</button>
+    </div>
+  </form>
+  {% endif %}
+
+  <div class="tabla-scroll">
+  <table class="tabla">
+    <thead><tr><th>Fecha</th><th>Movimiento</th><th class="num">Cambio</th><th class="num">Quedó</th><th>Detalle</th></tr></thead>
+    <tbody>
+      {% for m in movimientos %}
+      <tr>
+        <td>{{ m.creado|date:"d/m/Y g:i a" }}</td>
+        <td>{{ m.get_motivo_display }}</td>
+        <td class="num {% if m.cantidad < 0 %}menos{% else %}mas{% endif %}">{% if m.cantidad > 0 %}+{% endif %}{{ m.cantidad }}</td>
+        <td class="num">{{ m.stock_resultante }}</td>
+        <td>{% if m.pedido %}Pedido {{ m.pedido.codigo }}{% endif %}{% if m.usuario %}{{ m.usuario.first_name|default:m.usuario.email }}{% endif %}{% if m.nota %} · {{ m.nota }}{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="vacio">Sin movimientos todavía.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

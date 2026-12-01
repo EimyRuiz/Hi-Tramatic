@@ -1,0 +1,13 @@
+{% extends "cuentas/panel_base.html" %}
+
+{% block panel %}
+<div class="panel-cab"><div><p class="eyebrow">Mis vehículos</p><h1 style="margin-top: 16px">{% if vehiculo %}Editar <strong>vehículo</strong>{% else %}Agregar <strong>vehículo</strong>{% endif %}</h1></div></div>
+<form class="glass formulario" method="post" novalidate>
+  {% csrf_token %}
+  {% include "partials/form.html" %}
+  <div class="acciones">
+    <button class="btn btn-rojo" type="submit">Guardar</button>
+    <a class="btn btn-fantasma" href="{% url 'cuentas:vehiculos' %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "cuentas/panel_base.html" %}
+{% load tienda_extras %}
+
+{% block panel %}
+<nav class="migas" aria-label="Ruta" style="margin: 0"><a href="{% url 'cuentas:pedidos' %}">Mis pedidos</a><span aria-hidden="true">/</span><span aria-current="page">Pedido {{ pedido.codigo }}</span></nav>
+<div class="panel-cab">
+  <div>
+    <p class="eyebrow">{% if pedido.canal == pedido.Canal.WHATSAPP %}Compra por WhatsApp{% else %}Compra en la web{% endif %} · {{ pedido.creado|date:"j \d\e F \d\e Y, g:i a" }}</p>
+    <h1 style="margin-top: 16px">Pedido <strong>{{ pedido.codigo }}</strong></h1>
+  </div>
+  <span class="badge badge-pedido-{{ pedido.estado }}">{{ pedido.estado_texto }}</span>
+</div>
+
+<div class="glass" style="border-radius: 36px">{% include "cuentas/_pedido_progreso.html" %}</div>
+
+{% if pedido.nota_taller %}<p class="mensaje">{{ pedido.nota_taller|linebreaksbr }}</p>{% endif %}
+
+{% if pedido.estado == pedido.Estado.PENDIENTE and not pedido.pago_en_revision %}
+<p class="mensaje mensaje-warning">Este pedido está esperando el pago{% if pedido.vence_en %} hasta el {{ pedido.vence_en|date:"j \d\e F, g:i a" }}{% endif %}. <a class="enlace" href="{% url 'tienda:pago' pedido.pk %}">Ir a pagar</a></p>
+{% endif %}
+
+{% if pedido.guia %}
+<div class="glass guia"><span>Guía de envío</span><strong>{{ pedido.transportadora }} · {{ pedido.guia }}</strong></div>
+{% endif %}
+
+<div class="glass pedido-caja">
+  <h2 class="sub" style="margin: 0 0 8px">Productos</h2>
+  <div class="tabla-scroll" style="background: transparent; border: 0; box-shadow: none">
+  <table class="tabla-pedido">
+    <thead><tr><th>Producto</th><th>Cant.</th><th>Base</th><th>IVA</th><th>Total</th></tr></thead>
+    <tbody>
+      {% for i in pedido.items.all %}
+      <tr>
+        <td><strong style="color: #171417">{{ i.nombre }}</strong>{% if i.referencia %}<small>Ref. {{ i.referencia }}</small>{% endif %}</td>
+        <td>{{ i.cantidad }}</td>
+        <td>{{ i.subtotal_base|pesos }}</td>
+        <td>{{ i.subtotal_iva|pesos }}</td>
+        <td>{{ i.subtotal|pesos }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><td colspan="4">Subtotal sin IVA</td><td>{{ pedido.subtotal|pesos }}</td></tr>
+      <tr><td colspan="4">IVA</td><td>{{ pedido.iva|pesos }}</td></tr>
+      <tr class="tabla-total"><td colspan="4">Total</td><td>{{ pedido.total|pesos }}</td></tr>
+    </tfoot>
+  </table>
+  </div>
+</div>
+
+<div class="pedido-datos">
+  <div class="glass-osc">
+    <span class="ico ico-claro">{% if pedido.entrega == pedido.Entrega.DOMICILIO %}{% icono "camion" "i-l" %}{% else %}{% icono "tienda" "i-l" %}{% endif %}</span>
+    <h2 class="h4" style="margin-top: 16px">{{ pedido.get_entrega_display }}</h2>
+    <p class="txt" style="margin-top: 6px">{% if pedido.entrega == pedido.Entrega.DOMICILIO %}{{ pedido.direccion }}, {{ pedido.ciudad }}{% else %}{{ TALLER.direccion }}, {{ TALLER.ciudad }}{% endif %}</p>
+  </div>
+  <div class="glass">
+    <span class="ico">{% icono "usuario" "i-l" %}</span>
+    <h2 class="h4" style="margin-top: 16px">Contacto</h2>
+    <p class="txt" style="margin-top: 6px">{{ pedido.telefono|default:"—" }}</p>
+  </div>
+</div>
+
+<div class="acciones" style="margin-top: 0">
+  {% if pedido.esta_pagado %}<a class="btn btn-rojo" href="{% url 'cuentas:pedido_comprobante' pedido.pk %}">{% icono "descargar" %}Descargar comprobante de venta (PDF)</a>{% endif %}
+  <a class="btn btn-whatsapp" href="{% url 'cuentas:pedido_whatsapp' pedido.pk %}" target="_blank" rel="noopener">Preguntar por mi pedido por WhatsApp</a>
+  <a class="btn btn-fantasma" href="{% url 'cuentas:pedidos' %}">{% icono "flecha-izq" "i-s" %}Todos mis pedidos</a>
+</div>
+{% endblock %}

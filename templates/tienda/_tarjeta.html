@@ -1,0 +1,29 @@
+{% load tienda_extras %}
+<article class="producto-tarjeta">
+  <a class="producto-foto" href="{{ p.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+    {% include "tienda/_imagen.html" %}
+    {% if p.precio is not None and p.se_vende_en_linea and p.stock <= 5 %}<span class="estado e-proceso foto-estado">Últimas {{ p.stock }}</span>{% elif p.precio is not None and not p.se_vende_en_linea %}<span class="estado e-listo foto-estado">Agotado</span>{% elif p.precio is None %}<span class="estado e-borde foto-estado">A consultar</span>{% endif %}
+  </a>
+  <div class="producto-cuerpo">
+    <p class="producto-cat">{{ p.categoria.nombre }}{% if p.marca %} · {{ p.marca }}{% endif %}</p>
+    <h3><a href="{{ p.get_absolute_url }}">{{ p.nombre }}</a></h3>
+    {% if p.compatibilidad %}<p class="producto-compat">{% icono "auto" "i-s" %} {{ p.compatibilidad }}</p>{% endif %}
+    <div class="producto-pie">
+      {% if p.precio is not None %}<strong class="precio">{{ p.precio|pesos }}</strong>{% else %}<strong class="precio precio-consultar">Precio a consultar</strong>{% endif %}
+      {% if es_personal %}
+        {% if perms.tienda.view_producto %}<a class="btn btn-borde btn-sm" href="{% url 'gestion:producto' p.pk %}">En el panel</a>{% endif %}
+      {% elif p.se_vende_en_linea %}
+        <form class="agregar-rapido" method="post" action="{% url 'tienda:agregar' p.pk %}" data-agregar>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          {% include "tienda/_cantidad.html" with id="cant-"|add:p.slug valor=1 maximo=p.stock etiqueta="Cantidad de "|add:p.nombre %}
+          <button class="btn btn-rojo btn-sm" type="submit" aria-label="Agregar {{ p.nombre }} al carrito">{% icono "carrito" "i-s" %}Agregar</button>
+        </form>
+      {% elif p.precio is not None %}
+        <span class="badge badge-cancelada">Agotado</span>
+      {% else %}
+        <a class="btn btn-borde btn-sm" href="https://wa.me/{{ TALLER.whatsapp }}?text={{ 'Hola HI-TRAMATIC, quiero cotizar: '|add:p.nombre|urlencode }}" target="_blank" rel="noopener">Cotizar</a>
+      {% endif %}
+    </div>
+  </div>
+</article>

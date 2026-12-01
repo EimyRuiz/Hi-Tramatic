@@ -1,0 +1,4 @@
+<nav class="sub-tabs" aria-label="Productos">
+  <a href="{% url 'gestion:productos' %}"{% if tab == "productos" %} class="activo" aria-current="page"{% endif %}>Productos</a>
+  {% if perms.tienda.view_categoria %}<a href="{% url 'gestion:categorias' %}"{% if tab == "categorias" %} class="activo" aria-current="page"{% endif %}>Categorías</a>{% endif %}
+</nav>

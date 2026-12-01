@@ -1,0 +1,36 @@
+{% extends "cuentas/panel_base.html" %}
+{% load tienda_extras %}
+
+{% block panel %}
+<div class="panel-cab">
+  <div><p class="eyebrow">Mi cuenta</p><h1 style="margin-top: 16px">Mis <strong>pedidos</strong></h1></div>
+  <div class="gestion-acciones">
+    {% if pedidos %}<a class="btn btn-whatsapp" href="{% url 'cuentas:preguntar_pedido' %}">Preguntar por el estado de mi pedido</a>{% endif %}
+    <a class="btn btn-rojo" href="{% url 'tienda:catalogo' %}">{% icono "bolsa" %}Ir a la tienda</a>
+  </div>
+</div>
+<div class="col" style="gap: 12px">
+{% for p in pedidos %}
+<article class="pedido-fila">
+  <a class="pedido-fila-enlace" href="{{ p.get_absolute_url }}">
+    <h3>Pedido {{ p.codigo }}</h3>
+    <p>{{ p.creado|date:"j \d\e F \d\e Y" }} · {{ p.unidades }} producto{{ p.unidades|pluralize }}{% if p.canal == p.Canal.WHATSAPP %} · por WhatsApp{% endif %}</p>
+  </a>
+  <span class="badge badge-pedido-{{ p.estado }}{% if p.pago_en_revision %} badge-pedido-revision{% endif %}">{{ p.estado_texto }}</span>
+  <strong>{{ p.total|pesos }}</strong>
+  <div class="pedido-fila-acciones">
+    {% if p.estado == p.Estado.PENDIENTE and not p.pago_en_revision %}<a class="btn btn-rojo btn-sm" href="{% url 'tienda:pago' p.pk %}">Pagar</a>{% endif %}
+    <a class="circ circ-s" href="{% url 'cuentas:pedido_whatsapp' p.pk %}" target="_blank" rel="noopener" aria-label="Preguntar por WhatsApp por el pedido {{ p.codigo }}">{% icono "whatsapp" "i-s" %}</a>
+    <a class="circ circ-s c-osc" href="{{ p.get_absolute_url }}" aria-label="Ver el pedido {{ p.codigo }}">{% icono "der" "i-s" %}</a>
+  </div>
+</article>
+{% empty %}
+<div class="glass tienda-vacia">
+  <span class="vacio-ico">{% icono "recibo" %}</span>
+  <p class="h4">Aún no tienes pedidos</p>
+  <p class="txt">En la tienda encuentras kits de reparación, filtros, cuerpos de válvulas, módulos y más.</p>
+  <a class="btn btn-rojo" href="{% url 'tienda:catalogo' %}">Ver productos</a>
+</div>
+{% endfor %}
+</div>
+{% endblock %}

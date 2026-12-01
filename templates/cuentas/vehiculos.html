@@ -1,0 +1,29 @@
+{% extends "cuentas/panel_base.html" %}
+
+{% block panel %}
+<div class="panel-cab">
+  <div><p class="eyebrow">Mi cuenta</p><h1 style="margin-top: 16px">Mis <strong>vehículos</strong></h1></div>
+  <a class="btn btn-rojo" href="{% url 'cuentas:vehiculo_nuevo' %}">{% icono "mas" %}Agregar vehículo</a>
+</div>
+<p class="txt">También se guardan automáticamente cuando agendas una cita.</p>
+<div class="vehiculos">
+  {% for v in vehiculos %}
+  <article class="glass lift vehiculo-fila">
+    <span class="ico">{% icono "auto" "i-l" %}</span>
+    <h3>{{ v.marca }} {{ v.modelo }}</h3>
+    <p>Año {{ v.anio }} · {{ v.n_citas }} cita{{ v.n_citas|pluralize }}</p>
+    <div class="cita-acciones">
+      {% if v.placa %}<span class="chip chip-s" style="font-weight: 800; letter-spacing: .12em">{{ v.placa }}</span>{% endif %}
+      <a class="circ circ-s" href="{% url 'cuentas:vehiculo_editar' v.pk %}" aria-label="Editar {{ v.marca }} {{ v.modelo }}">{% icono "editar" "i-s" %}</a>
+      {% if not v.n_citas %}
+      <form method="post" action="{% url 'cuentas:vehiculo_borrar' v.pk %}" data-confirmar="¿Borrar {{ v.marca }} {{ v.modelo }}?">
+        {% csrf_token %}
+        <button class="circ circ-s" type="submit" aria-label="Borrar {{ v.marca }} {{ v.modelo }}">{% icono "basura" "i-s" %}</button>
+      </form>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+  <a class="vehiculo-nuevo" href="{% url 'cuentas:vehiculo_nuevo' %}"><span class="circ" aria-hidden="true">{% icono "mas" %}</span>{% if vehiculos %}Agregar otro vehículo{% else %}Agrega tu primer vehículo{% endif %}</a>
+</div>
+{% endblock %}

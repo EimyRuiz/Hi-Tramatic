@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load tienda_extras %}
+
+{% block titulo %}Pedido {{ pedido.codigo }} · HI-TRAMATIC{% endblock %}
+
+{% block contenido %}
+<section class="sec" style="padding-top: 32px">
+  <svg class="arco" viewBox="0 0 900 900" aria-hidden="true" style="left: -200px; top: 100px; width: 820px; opacity: .4"><path d="M30 760A460 460 0 0 1 820 70" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+  <div class="contenedor capa">
+    <div class="pago-cab">
+      <div>
+        <p class="eyebrow">Pedido {{ pedido.codigo }}{% if pedido.canal == pedido.Canal.WHATSAPP %} · por WhatsApp{% endif %}</p>
+        {% if pedido.estado == pedido.Estado.CANCELADO %}<h1 style="margin-top: 20px">Este pedido <strong>se canceló</strong></h1>
+        {% elif pedido.esta_pagado %}<h1 style="margin-top: 20px">¡<strong>Pago confirmado</strong>!</h1>
+        {% elif pedido.pago_en_revision %}<h1 style="margin-top: 20px">Estamos revisando <strong>tu pago</strong></h1>
+        {% elif pedido.canal == pedido.Canal.WHATSAPP %}<h1 style="margin-top: 20px">Termina tu compra <strong>por WhatsApp</strong></h1>
+        {% else %}<h1 style="margin-top: 20px">Paga tu pedido <strong>por transferencia</strong></h1>{% endif %}
+      </div>
+      <ol class="pasos glass" aria-label="Pasos de la compra">
+        <li class="paso hecho"><b>{% icono "check" "i-s" %}</b>Carrito</li><li class="paso-linea" aria-hidden="true"></li>
+        <li class="paso{% if pedido.esta_pagado %} hecho{% else %} activo{% endif %}"><b>{% if pedido.esta_pagado %}{% icono "check" "i-s" %}{% else %}2{% endif %}</b>Pago</li><li class="paso-linea" aria-hidden="true"></li>
+        <li class="paso{% if pedido.esta_pagado %} activo{% endif %}"><b>3</b>Listo</li>
+      </ol>
+    </div>
+
+    {% if pedido.estado == pedido.Estado.CANCELADO %}
+    <div class="glass estado-pago">
+      <span class="vacio-ico">{% icono "reloj" %}</span>
+      <p class="lead">{% if pedido.vencido %}Venció el tiempo para pagar y liberamos los productos. Volvieron a tu carrito: para comprarlos, pulsa «Pagar» otra vez.{% else %}Si tienes dudas, escríbenos por WhatsApp.{% endif %}</p>
+      <a class="btn btn-rojo" href="{% url 'tienda:carrito' %}">Ir al carrito{% icono "flecha" "flecha" %}</a>
+    </div>
+
+    {% elif pedido.esta_pagado %}
+    <div class="glass estado-pago">
+      <span class="circ circ-l c-rojo" aria-hidden="true">{% icono "check" "i-l" %}</span>
+      <p class="lead">Estamos preparando tu pedido. Te avisaremos por correo cada vez que cambie de estado{% if pedido.entrega == pedido.Entrega.DOMICILIO %}, y te enviaremos la guía de envío{% endif %}.</p>
+      <div class="acciones" style="margin-top: 8px">
+        <a class="btn btn-rojo" href="{{ pedido.get_absolute_url }}">Ver mi pedido</a>
+        <a class="btn btn-borde" href="{% url 'cuentas:pedido_comprobante' pedido.pk %}">{% icono "descargar" %}Comprobante de venta (PDF)</a>
+        <a class="btn btn-whatsapp" href="{{ enlace_consulta }}" target="_blank" rel="noopener">Preguntar por mi pedido por WhatsApp</a>
+      </div>
+    </div>
+
+    {% elif pedido.pago_en_revision %}
+    <div class="glass estado-pago">
+      <span class="vacio-ico">{% icono "reloj" %}</span>
+      <p class="lead">Nos avisaste que ya pagaste. Tus productos siguen separados mientras lo confirmamos, y te escribiremos al correo.</p>
+      <a class="btn btn-rojo" href="{{ pedido.get_absolute_url }}">Ver mi pedido</a>
+    </div>
+
+    {% elif pedido.canal == pedido.Canal.WHATSAPP %}
+    <div class="glass estado-pago">
+      <p class="lead">Creamos el pedido y separamos los productos. Envíanos el mensaje para acordar el pago y la entrega.</p>
+      <div class="acciones" style="margin-top: 8px">
+        <a class="btn btn-rojo btn-lg" href="{{ enlace_compra }}" target="_blank" rel="noopener" data-abrir-whatsapp{% if abrir_whatsapp %} data-auto{% endif %}>{% icono "whatsapp" %}Abrir WhatsApp</a>
+        <form method="post" action="{% url 'tienda:ya_pague' pedido.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <button class="btn btn-borde btn-lg" type="submit">{% icono "check" %}Ya pagué</button>
+        </form>
+      </div>
+      <p class="ayuda">Los separamos hasta el {{ pedido.vence_en|date:"j \d\e F, g:i a" }}. Si no se paga, el pedido se cancela y los productos vuelven a tu carrito.</p>
+    </div>
+
+    {% else %}
+    <div class="glass-osc plazo" data-plazo="{{ segundos }}" data-plazo-total="{{ PEDIDO_MINUTOS_PAGO }}">
+      <div class="plazo-anillo" role="timer" aria-label="Tiempo para pagar">
+        <svg viewBox="0 0 150 150" aria-hidden="true"><circle class="pista" cx="75" cy="75" r="64"/><circle class="avance" cx="75" cy="75" r="64" stroke-dasharray="402.1" stroke-dashoffset="0"/></svg>
+        <strong data-plazo-texto>{{ PEDIDO_MINUTOS_PAGO }}:00</strong>
+      </div>
+      <p class="plazo-txt"><strong>Tienes {{ PEDIDO_MINUTOS_PAGO }} minutos para pagar</strong>Separamos tus productos mientras tanto. Después, el pedido se cancela y los productos vuelven a tu carrito.</p>
+    </div>
+    {% endif %}
+
+    <div class="carrito-grid">
+      {% if form %}
+      <form class="formulario-pedido" method="post" novalidate data-pedido>
+        {% csrf_token %}
+        <fieldset class="glass grupo">
+          <legend>1. Transfiere {{ pedido.total|pesos }}</legend>
+          <pre class="datos-pago">{{ TIENDA.datos_transferencia }}</pre>
+          <p class="ayuda">En la descripción de la transferencia escribe <strong>Pedido {{ pedido.codigo }}</strong>. También te enviamos estos datos al correo.</p>
+        </fieldset>
+        <fieldset class="glass grupo">
+          <legend>2. ¿Cómo lo recibes?</legend>
+          <div class="opciones{% if form.entrega.errors %} campo-error{% endif %}">
+            {% for op in form.entrega %}<label class="opcion">{{ op.tag }} <span>{{ op.choice_label }}</span></label>{% endfor %}
+          </div>
+          <div class="envio form-grid form-grid-dir" data-envio>
+            {% include "tienda/_campo.html" with campo=form.direccion %}
+            {% include "tienda/_campo.html" with campo=form.ciudad %}
+          </div>
+          {% include "tienda/_campo.html" with campo=form.telefono %}
+          {% include "tienda/_campo.html" with campo=form.notas %}
+        </fieldset>
+        <fieldset class="glass grupo">
+          <legend>3. Avísanos</legend>
+          <button class="btn btn-rojo btn-lg btn-bloque" type="submit">{% icono "check" %}Ya pagué</button>
+          <p class="ayuda" style="margin-top: 12px">Al pulsarlo, el pedido deja de vencer mientras confirmamos el pago, en horario de atención.</p>
+        </fieldset>
+      </form>
+      {% endif %}
+
+      <aside class="glass resumen">
+        <h2>Tu pedido</h2>
+        <ul class="resumen-lista">
+          {% for i in pedido.items.all %}<li><span>{{ i.cantidad }} × {{ i.nombre }}</span> <strong>{{ i.subtotal|pesos }}</strong></li>{% endfor %}
+        </ul>
+        <p class="fila resumen-linea"><span>Subtotal sin IVA</span> <span>{{ pedido.subtotal|pesos }}</span></p>
+        <p class="fila resumen-linea"><span>IVA</span> <span>{{ pedido.iva|pesos }}</span></p>
+        <p class="fila resumen-total"><span>Total</span> <strong>{{ pedido.total|pesos }}</strong></p>
+        {% if pedido.entrega == pedido.Entrega.DOMICILIO %}<p class="ayuda">El valor del envío se acuerda aparte.</p>{% endif %}
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

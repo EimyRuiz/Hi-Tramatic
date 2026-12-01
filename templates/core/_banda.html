@@ -1,0 +1,21 @@
+{# Llamado final rojo. Parámetros: etiqueta, titulo_ligero, titulo_fuerte, texto y, opcionales, boton y url (si no, «Agendar cita»). #}
+<section class="banda">
+  <div class="contenedor">
+    <div class="glass-rojo banda-caja" data-reveal>
+      <svg class="banda-anillo" viewBox="0 0 600 600" aria-hidden="true">
+        <circle cx="300" cy="300" r="280" fill="none" stroke="currentColor" stroke-width="1"/>
+        <circle cx="300" cy="300" r="210" fill="none" stroke="currentColor" stroke-width=".6" stroke-dasharray="3 10"/>
+      </svg>
+      <div class="capa" style="max-width: 660px">
+        {% if etiqueta %}<p class="eyebrow claro">{{ etiqueta }}</p>{% endif %}
+        <h2>{{ titulo_ligero }} <strong>{{ titulo_fuerte }}</strong></h2>
+        {% if texto %}<p>{{ texto }}</p>{% endif %}
+      </div>
+      <div class="acciones capa">
+        {% if boton %}<a class="btn btn-blanco btn-lg" href="{{ url }}">{{ boton }}{% icono "flecha" "flecha" %}</a>
+        {% elif not es_personal %}<a class="btn btn-blanco btn-lg" href="{% url 'citas:agendar' %}">{% icono "calendario" %}Agendar cita{% icono "flecha" "flecha" %}</a>{% endif %}
+        <a class="btn btn-borde-blanco btn-lg" href="https://wa.me/{{ TALLER.whatsapp }}?text=Hola%20HI-TRAMATIC%2C%20quiero%20informaci%C3%B3n" target="_blank" rel="noopener">{% icono "whatsapp" %}WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,52 @@
+{% extends "gestion/base.html" %}
+
+{% block titulo_gestion %}Usuarios{% endblock %}
+
+{% block gestion %}
+<div class="panel-cab"><div><p class="eyebrow">Gestión</p><h1 style="margin-top: 16px">Usuarios <strong>y permisos</strong></h1></div></div>
+
+<nav class="sub-tabs" aria-label="Tipo de cuenta">
+  <a href="?{% if f.q %}q={{ f.q|urlencode }}{% endif %}"{% if not f.tipo %} class="activo" aria-current="page"{% endif %}>Todos</a>
+  {% for valor, nombre in tipos %}
+  <a href="?tipo={{ valor }}{% if f.q %}&amp;q={{ f.q|urlencode }}{% endif %}"{% if f.tipo == valor %} class="activo" aria-current="page"{% endif %}>{{ nombre }} <span class="muted">{% if valor == "clientes" %}{{ cuentas.clientes }}{% elif valor == "personal" %}{{ cuentas.personal }}{% else %}{{ cuentas.inactivos }}{% endif %}</span></a>
+  {% endfor %}
+</nav>
+
+<form class="filtros" method="get" role="search">
+  {% if f.tipo %}<input type="hidden" name="tipo" value="{{ f.tipo }}">{% endif %}
+  <label class="sr" for="f-q">Buscar</label>
+  <input id="f-q" type="search" name="q" value="{{ f.q }}" placeholder="Nombre, correo o celular">
+  <button class="btn btn-linea btn-sm" type="submit">Buscar</button>
+  {% if f.q %}<a class="enlace" href="?{% if f.tipo %}tipo={{ f.tipo }}{% endif %}">Quitar búsqueda</a>{% endif %}
+</form>
+<p class="ayuda">{{ pagina.paginator.count }} cuenta{{ pagina.paginator.count|pluralize }}. Los clientes se registran solos en el sitio; aquí les das un rol si son del personal.</p>
+
+<div class="tabla-scroll">
+<table class="tabla">
+  <thead><tr><th>Nombre</th><th>Celular</th><th>Rol</th><th class="num">Pedidos</th><th class="num">Citas</th><th>Registro</th><th>Último ingreso</th></tr></thead>
+  <tbody>
+    {% for u in pagina.object_list %}
+    <tr{% if not u.is_active %} class="fila-inactiva"{% endif %}>
+      <td><a class="enlace" href="{% url 'gestion:usuario' u.pk %}">{{ u.nombre_completo }}</a><small>{{ u.email }}</small></td>
+      <td>{{ u.telefono|default:"—" }}</td>
+      <td><span class="badge badge-rol-{{ u.rol_texto|slugify }}">{{ u.rol_texto }}</span>{% if not u.is_active %} <span class="badge badge-cancelada">Desactivada</span>{% endif %}</td>
+      <td class="num">{{ u.num_pedidos }}</td>
+      <td class="num">{{ u.num_citas }}</td>
+      <td>{{ u.date_joined|date:"d/m/Y" }}</td>
+      <td>{{ u.last_login|date:"d/m/Y g:i a"|default:"—" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" class="vacio">No hay cuentas con esos filtros.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if pagina.has_other_pages %}
+<nav class="paginas" aria-label="Páginas">
+  {% if pagina.has_previous %}<a class="btn btn-fantasma btn-sm" href="?{{ filtros_url }}&amp;pagina={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a class="btn btn-fantasma btn-sm" href="?{{ filtros_url }}&amp;pagina={{ pagina.next_page_number }}">Siguiente →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

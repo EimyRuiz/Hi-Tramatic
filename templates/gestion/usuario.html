@@ -1,0 +1,108 @@
+{% extends "gestion/base.html" %}
+{% load tienda_extras gestion_extras %}
+
+{% block titulo_gestion %}{{ u.nombre_completo }}{% endblock %}
+
+{% block gestion %}
+<p class="migas"><a href="{% url 'gestion:usuarios' %}">← Usuarios</a></p>
+<div class="panel-cab">
+  <div>
+    <p class="eyebrow">Registro el {{ u.date_joined|date:"j \d\e F \d\e Y" }}</p>
+    <h1>{{ u.nombre_completo }}</h1>
+  </div>
+  <div class="acciones">
+    <span class="badge badge-rol-{{ rol_texto|slugify }}">{{ rol_texto }}</span>
+    {% if not u.is_active %}<span class="badge badge-cancelada">Desactivada</span>{% endif %}
+  </div>
+</div>
+
+<div class="cita-detalle">
+  <section class="dato-caja">
+    <h2>Datos</h2>
+    <dl class="ficha">
+      <div><dt>Correo</dt><dd><a class="enlace" href="mailto:{{ u.email }}">{{ u.email }}</a></dd></div>
+      <div><dt>Celular</dt><dd>{% if u.telefono %}<a class="enlace" href="tel:{{ u.telefono }}">{{ u.telefono }}</a> · <a class="enlace" href="https://wa.me/{{ u.telefono|wa_cliente }}" target="_blank" rel="noopener">WhatsApp</a>{% else %}—{% endif %}</dd></div>
+      <div><dt>Dirección</dt><dd>{% if u.direccion %}{{ u.direccion }}{% if u.ciudad %}, {{ u.ciudad }}{% endif %}{% else %}—{% endif %}</dd></div>
+      <div><dt>Ingreso</dt><dd>{{ u.last_login|date:"d/m/Y g:i a"|default:"Nunca" }}</dd></div>
+    </dl>
+  </section>
+  <section class="dato-caja">
+    <h2>Compras</h2>
+    <dl class="ficha">
+      <div><dt>Pedidos</dt><dd>{{ num_pedidos }}</dd></div>
+      <div><dt>Pagado</dt><dd>{{ comprado|pesos }}</dd></div>
+      <div><dt>Citas</dt><dd>{{ num_citas }}</dd></div>
+    </dl>
+  </section>
+  <section class="dato-caja">
+    <h2>Vehículos</h2>
+    {% for v in vehiculos %}<p class="fila-mov">{{ v }}{% if v.placa %} <span>{{ v.placa }}</span>{% endif %}</p>
+    {% empty %}<p class="vacio">Sin vehículos.</p>{% endfor %}
+  </section>
+</div>
+
+<section class="bloque acciones-pedido">
+  <h2 class="sub">Rol y acceso</h2>
+  {% if bloqueo %}
+  <p class="mensaje">{{ bloqueo }}</p>
+  {% else %}
+  <form class="cambio-rol" method="post" action="{% url 'gestion:usuario_rol' u.pk %}">
+    {% csrf_token %}
+    <fieldset class="opciones-rol">
+      <legend class="sr">Rol</legend>
+      {% for valor, nombre in roles %}
+      <label class="opcion-rol"><input type="radio" name="rol" value="{{ valor }}"{% if valor == rol_elegido %} checked{% endif %}>
+        <span><strong>{{ nombre }}</strong>
+        {% if valor == "administradora" %}<small>Citas, productos, inventario, pedidos, ventas y comprobantes. No ve usuarios.</small>
+        {% elif valor == "supervisor" %}<small>Ve todo lo anterior, pero no puede cambiar nada.</small>
+        {% else %}<small>Solo su cuenta en el sitio: pedidos, citas y vehículos.</small>{% endif %}</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <button class="btn btn-rojo" type="submit">Guardar rol</button>
+  </form>
+  {% if u.is_staff and rol_elegido == "ninguno" %}<p class="ayuda">Esta cuenta está marcada como personal pero no tiene rol: no puede entrar al panel. Elige un rol o déjala como cliente.</p>{% endif %}
+
+  <form class="acceso-cuenta" method="post" action="{% url 'gestion:usuario_activo' u.pk %}"
+        data-confirmar="{% if u.is_active %}¿Desactivar la cuenta de {{ u.nombre_completo }}? No podrá ingresar hasta que la reactives.{% else %}¿Reactivar la cuenta de {{ u.nombre_completo }}?{% endif %}">
+    {% csrf_token %}
+    {% if u.is_active %}
+    <button class="btn btn-fantasma btn-sm" type="submit">Desactivar la cuenta</button>
+    <span class="ayuda">No podrá ingresar. Sus pedidos y citas se conservan.</span>
+    {% else %}
+    <button class="btn btn-linea btn-sm" type="submit">Reactivar la cuenta</button>
+    {% endif %}
+  </form>
+  {% endif %}
+</section>
+
+<div class="bloques">
+  <section class="bloque">
+    <div class="bloque-cab"><h2>Pedidos</h2>{% if num_pedidos > 10 %}<a class="enlace" href="{% url 'gestion:pedidos' %}?q={{ u.email|urlencode }}">Ver los {{ num_pedidos }}</a>{% endif %}</div>
+    <table class="tabla">
+      <tbody>
+        {% for p in pedidos %}
+        <tr{% if p.estado == "cancelado" %} class="fila-inactiva"{% endif %}>
+          <td><a class="enlace" href="{% url 'gestion:pedido' p.pk %}">{{ p.codigo }}</a><small>{{ p.creado|date:"d/m/Y" }} · {{ p.get_canal_display }}</small></td>
+          <td class="num">{{ p.total|pesos }}</td>
+          <td><span class="badge badge-pedido-{{ p.estado }}{% if p.pago_en_revision %} badge-pedido-revision{% endif %}">{{ p.estado_texto }}</span></td>
+        </tr>
+        {% empty %}<tr><td class="vacio">Sin pedidos.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section class="bloque">
+    <div class="bloque-cab"><h2>Citas</h2></div>
+    <table class="tabla">
+      <tbody>
+        {% for c in citas %}
+        <tr{% if c.estado == "cancelada" %} class="fila-inactiva"{% endif %}>
+          <td><a class="enlace" href="{% url 'gestion:cita' c.pk %}">{{ c.fecha|date:"d/m/Y" }} {{ c.hora|time:"g:i a" }}</a><small>{{ c.get_tipo_display }} · {{ c.vehiculo }}</small></td>
+          <td><span class="badge badge-{{ c.estado }}">{{ c.get_estado_display }}</span></td>
+        </tr>
+        {% empty %}<tr><td class="vacio">Sin citas.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

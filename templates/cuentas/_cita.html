@@ -1,0 +1,26 @@
+<article class="cita">
+  <div class="cita-fecha" aria-hidden="true">
+    <span class="dia">{{ cita.fecha|date:"j" }}</span>
+    <span class="mes">{{ cita.fecha|date:"M" }}</span>
+  </div>
+  <div class="cita-info">
+    <h3>{{ cita.fecha|date:"l j \d\e F" }} · {{ cita.hora_texto }}</h3>
+    <p>{{ cita.get_tipo_display }} · {{ cita.vehiculo }}</p>
+    <p class="cita-falla">{{ cita.falla }}</p>
+    {% if cita.nota_taller %}<p class="cita-nota"><strong>Nota del taller:</strong> {{ cita.nota_taller }}</p>{% endif %}
+    {% if acciones %}
+      {% if cita.cliente_puede_modificar %}
+      <div class="cita-acciones">
+        <a class="btn btn-linea btn-sm" href="{% url 'citas:reprogramar' cita.pk %}">Reprogramar</a>
+        <form method="post" action="{% url 'citas:cancelar' cita.pk %}" onsubmit="return confirm('¿Cancelar esta cita?');">
+          {% csrf_token %}
+          <button class="btn btn-fantasma btn-sm" type="submit">Cancelar</button>
+        </form>
+      </div>
+      {% else %}
+      <p class="cita-nota">Con menos de {{ CITAS_CFG.HORAS_LIMITE_CAMBIO }} horas de anticipación, escríbenos por WhatsApp para cambiarla.</p>
+      {% endif %}
+    {% endif %}
+  </div>
+  <span class="badge badge-{{ cita.estado }}">{{ cita.get_estado_display }}</span>
+</article>

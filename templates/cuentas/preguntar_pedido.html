@@ -1,0 +1,18 @@
+{% extends "cuentas/panel_base.html" %}
+{% load tienda_extras %}
+
+{% block panel %}
+<div class="panel-cab"><div><p class="eyebrow">Mis pedidos</p><h1 style="margin-top: 16px">¿Por cuál pedido <strong>preguntas?</strong></h1></div></div>
+<p class="ayuda">Elige el pedido y abriremos WhatsApp con su número, su estado y su total.</p>
+<ul class="elegir-pedido">
+  {% for p in pedidos %}
+  <li>
+    <a class="pedido-fila" href="{% url 'cuentas:pedido_whatsapp' p.pk %}" target="_blank" rel="noopener">
+      <span><strong>Pedido {{ p.codigo }}</strong><br><small>{{ p.creado|date:"j \d\e F \d\e Y" }} · {{ p.total|pesos }}</small></span>
+      <span class="badge badge-pedido-{{ p.estado }}">{{ p.estado_texto }}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+<p><a class="enlace" href="{% url 'cuentas:pedidos' %}">← Volver a mis pedidos</a></p>
+{% endblock %}

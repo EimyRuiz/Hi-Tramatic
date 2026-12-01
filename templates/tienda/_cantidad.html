@@ -1,0 +1,7 @@
+{# Selector de cantidad − 1 +. Parámetros: id, valor, maximo, etiqueta. Sin JavaScript queda el campo numérico. #}
+<div class="cantidad" data-cantidad>
+  <button class="cantidad-btn" type="button" data-cantidad-menos aria-label="Una unidad menos" tabindex="-1">−</button>
+  <label class="sr" for="{{ id }}">{{ etiqueta }}</label>
+  <input id="{{ id }}" type="number" name="cantidad" value="{{ valor|default:1 }}" min="1" max="{{ maximo }}" inputmode="numeric">
+  <button class="cantidad-btn" type="button" data-cantidad-mas aria-label="Una unidad más" tabindex="-1">+</button>
+</div>

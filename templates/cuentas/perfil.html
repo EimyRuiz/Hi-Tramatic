@@ -1,0 +1,27 @@
+{% extends "cuentas/panel_base.html" %}
+
+{% block panel %}
+<div class="panel-cab"><div><p class="eyebrow">Mi cuenta</p><h1 style="margin-top: 16px">Mi <strong>perfil</strong></h1></div></div>
+<p class="txt">Correo de ingreso: <strong>{{ user.email }}</strong></p>
+<form method="post" class="form-pasos perfil-form" novalidate>
+  {% csrf_token %}
+  {% for e in form.non_field_errors %}<p class="caja-error">{{ e }}</p>{% endfor %}
+  <fieldset class="paso-form">
+    <legend>Datos personales</legend>
+    <div class="form-grid">
+      {% include "tienda/_campo.html" with campo=form.first_name %}
+      {% include "tienda/_campo.html" with campo=form.last_name %}
+    </div>
+    {% include "tienda/_campo.html" with campo=form.telefono %}
+  </fieldset>
+  <fieldset class="paso-form">
+    <legend>Dirección de envío</legend>
+    <p class="ayuda perfil-nota">Se guarda sola cuando haces un pedido a domicilio, y con ella llenamos tus próximos pedidos. Puedes cambiarla aquí.</p>
+    <div class="form-grid form-grid-dir">
+      {% include "tienda/_campo.html" with campo=form.direccion %}
+      {% include "tienda/_campo.html" with campo=form.ciudad %}
+    </div>
+  </fieldset>
+  <button class="btn btn-rojo" type="submit">Guardar cambios</button>
+</form>
+{% endblock %}

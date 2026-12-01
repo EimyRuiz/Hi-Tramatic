@@ -1,0 +1,16 @@
+{% extends "gestion/base.html" %}
+
+{% block titulo_gestion %}Editar {{ categoria.nombre }}{% endblock %}
+
+{% block gestion %}
+<p class="migas"><a href="{% url 'gestion:categorias' %}">← Categorías</a></p>
+<div class="panel-cab"><div><p class="eyebrow">Gestión</p><h1 style="margin-top: 16px">Editar <strong>categoría</strong></h1></div></div>
+<form class="formulario" method="post" novalidate>
+  {% csrf_token %}
+  {% include "partials/form.html" %}
+  <div class="acciones">
+    <button class="btn btn-rojo" type="submit">Guardar</button>
+    <a class="btn btn-fantasma" href="{% url 'gestion:categorias' %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

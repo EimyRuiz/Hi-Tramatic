@@ -1,0 +1,4 @@
+<nav class="sub-tabs" aria-label="Pedidos y ventas">
+  <a href="{% url 'gestion:pedidos' %}"{% if tab == "pedidos" %} class="activo" aria-current="page"{% endif %}>Pedidos</a>
+  {% if perms.gestion.ver_ventas %}<a href="{% url 'gestion:ventas' %}"{% if tab == "ventas" %} class="activo" aria-current="page"{% endif %}>Ventas</a>{% endif %}
+</nav>

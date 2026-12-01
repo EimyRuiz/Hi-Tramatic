@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% load tienda_extras %}
+{% block bodyclass %}en-inicio{% endblock %}
+
+{% block contenido %}
+{# 1. Portada #}
+<section class="hero" id="portada">
+  <div class="hero-foto" data-parallax>{% foto "portada.jpg" "caja automática sobre el banco, taller desenfocado detrás" "1800 × 1200" %}</div>
+  <svg class="arco hero-arco" viewBox="0 0 900 900" aria-hidden="true">
+    <path d="M20 640A440 440 0 0 1 720 60" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <path d="M90 760A520 520 0 0 1 880 120" fill="none" stroke="currentColor" stroke-width=".7" opacity=".6"/>
+  </svg>
+
+  <aside class="lateral-portada" aria-label="Accesos rápidos">
+    <nav class="lateral glass">
+      <a class="activo" href="#portada" aria-label="Inicio">{% icono "inicio" %}</a>
+      <a href="{% url 'core:servicios' %}" aria-label="Servicios">{% icono "cuadros" %}</a>
+      <a href="{% url 'tienda:catalogo' %}" aria-label="Tienda">{% icono "bolsa" %}</a>
+      {% if not es_personal %}<a href="{% url 'citas:agendar' %}" aria-label="Agendar cita">{% icono "calendario" %}</a>{% endif %}
+      <span class="sep-h" aria-hidden="true"></span>
+      <a href="https://wa.me/{{ TALLER.whatsapp }}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">{% icono "whatsapp" %}</a>
+    </nav>
+    <nav class="puntos-seccion" aria-label="Secciones de la página">
+      <a href="#portada" data-punto class="activo"><span class="sr">Portada</span></a>
+      <a href="#lo-que-hacemos" data-punto><span class="sr">Servicios</span></a>
+      <a href="#como-trabajamos" data-punto><span class="sr">Cómo trabajamos</span></a>
+      <a href="#tecnologia" data-punto><span class="sr">Tecnología</span></a>
+    </nav>
+  </aside>
+
+  <ul class="hero-lista" aria-label="Lo que hacemos"><li>Reparación</li><li>Mantenimiento</li><li>Diagnóstico</li><li>Programación</li></ul>
+
+  <div class="contenedor capa">
+    <div class="hero-in">
+      <p class="eyebrow">Cajas automáticas</p>
+      <h1 class="display">
+        <span class="mascara"><span class="linea">Especialistas en</span></span>
+        <span class="mascara"><span class="linea"><strong>Cajas Automáticas</strong></span></span>
+        <span class="mascara"><span class="linea">de todas las marcas</span></span>
+      </h1>
+      <p class="lead">Reparación, mantenimiento con repuestos nuevos, diagnóstico con scanner profesional y programación de módulos.</p>
+      <div class="acciones">
+        {% if not es_personal %}<a class="btn btn-rojo btn-lg" href="{% url 'citas:agendar' %}">{% icono "calendario" %}Agendar cita{% icono "flecha" "flecha" %}</a>{% endif %}
+        <a class="btn btn-borde btn-lg" href="https://wa.me/{{ TALLER.whatsapp }}?text=Hola%20HI-TRAMATIC%2C%20quiero%20informaci%C3%B3n" target="_blank" rel="noopener">{% icono "whatsapp" %}Escribir por WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="glass hero-barra" aria-label="Por qué elegirnos">
+      <div class="hero-dato">{% icono "medalla" %}<p><strong>Más de {{ TALLER.anios_experiencia }} años</strong><span>de experiencia</span></p></div>
+      <div class="hero-dato">{% icono "auto" %}<p><strong>Todas las marcas</strong><span>y todo tipo de caja</span></p></div>
+      <div class="hero-dato">{% icono "escudo" %}<p><strong>Garantía de {{ TALLER.garantia_meses }} meses</strong><span>en reparación de cajas</span></p></div>
+      <a class="glass-osc lift video-tarjeta" href="{% url 'core:nosotros' %}#video">
+        <span class="video-mini">{% foto "video-miniatura.jpg" "miniatura del video" "" "ph-osc ph-mini" %}<span class="circ c-vidrio-osc" aria-hidden="true">{% icono "play" %}</span></span>
+        <span class="video-tarjeta-txt">Conoce nuestro trabajo<small>Video del taller</small></span>
+      </a>
+    </div>
+  </div>
+
+  <svg class="curva-portada" viewBox="0 0 1600 160" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 160C460 100 1040 70 1600 0v160Z" fill="rgba(255,255,255,.45)"/>
+    <path d="M0 70C150 92 300 125 440 160H0Z" fill="#9b0426"/>
+  </svg>
+</section>
+
+{# 2. Servicios #}
+<section class="sec" id="lo-que-hacemos">
+  <div class="contenedor">
+    <div class="cab-sec" data-reveal>
+      <div>
+        <p class="eyebrow">Lo que hacemos</p>
+        <h2>Cuatro servicios,<br><strong>un solo taller</strong></h2>
+      </div>
+      <div class="col" style="gap: 16px; max-width: 420px">
+        <p class="txt">Desde el primer diagnóstico hasta la programación del módulo, tu caja queda en las mismas manos.</p>
+        <a class="enlace" href="{% url 'core:servicios' %}">Ver todos los servicios {% icono "flecha" "i-s" %}</a>
+      </div>
+    </div>
+    <div class="servicios-inicio">
+      {% with s=servicios.0 %}
+      <article class="glass lift servicio-destacado" data-reveal>
+        {% foto "servicio-cajas.jpg" "caja abierta en el banco, en plena reparación" "1200 × 900" %}
+        <div class="servicio-destacado-txt">
+          <div class="entre"><span class="mini rojo">Servicio destacado</span><span class="pq" style="font-weight: 700">{{ s.numero }} / 0{{ servicios|length }}</span></div>
+          <span class="ico">{% icono s.icono "i-l" %}</span>
+          <h3 style="font-size: 30px">{{ s.titulo }}</h3>
+          <p class="txt">{{ s.resumen }}</p>
+          <ul class="lista-check">{% for punto in s.puntos %}<li>{{ punto }}</li>{% endfor %}</ul>
+          {% if not es_personal %}<a class="btn btn-rojo" href="{% url 'citas:agendar' %}" style="align-self: flex-start; margin-top: auto">Agendar diagnóstico{% icono "flecha" "flecha" %}</a>{% endif %}
+        </div>
+      </article>
+      {% endwith %}
+      <div class="col" style="gap: 20px" data-reveal-grupo>
+        {% for s in servicios|slice:"1:" %}
+        <a class="glass lift servicio-mini" href="{% url 'core:servicios' %}#{{ s.slug }}">
+          <span class="ico">{% icono s.icono "i-l" %}</span>
+          <div><p class="mini rojo">{{ s.numero }}</p><p class="h4" style="margin-top: 4px">{{ s.titulo }}</p><p class="pq" style="margin-top: 4px">{{ s.resumen }}</p></div>
+          <span class="circ circ-s" aria-hidden="true">{% icono "flecha-diag" "i-s" %}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{# 3. Proceso #}
+<section class="sec" id="como-trabajamos" style="padding-top: 24px">
+  <svg class="decor proceso-curva" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 320C300 120 600 360 900 200S1400 40 1640 160" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+  <div class="contenedor">
+    <div class="cab-sec" data-reveal>
+      <div><p class="eyebrow">Cómo trabajamos</p><h2>Del diagnóstico<br><strong>a la entrega</strong></h2></div>
+      <p class="txt" style="max-width: 380px">Cada caso se cotiza después del diagnóstico, con el valor claro antes de empezar.</p>
+    </div>
+    <ol class="proceso" data-reveal-grupo>
+      {% for p in proceso %}
+      <li class="glass lift">
+        <div class="entre"><span class="proceso-num">0{{ p.numero }}</span><span class="ico ico-s">{% icono p.icono %}</span></div>
+        <h3>{{ p.titulo }}</h3>
+        <p class="txt">{{ p.texto }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+{# 4. Tecnología y cifras #}
+<section class="sec" id="tecnologia">
+  <div class="contenedor tecnologia">
+    <div class="col" style="gap: 22px" data-reveal>
+      <p class="eyebrow">Tecnología</p>
+      <h2>Equipos profesionales<br><strong>para cada marca</strong></h2>
+      <p class="lead">Leemos la falla con scanner antes de tocar la caja. Así el diagnóstico es exacto y la cotización, clara desde el principio.</p>
+      <div class="col" style="gap: 12px; margin-top: 10px">
+        <p class="mini">Diagnóstico</p>
+        <div class="fila" style="gap: 10px">{% for e in TALLER.equipos_diagnostico %}<span class="chip">{{ e }}</span>{% endfor %}</div>
+        <p class="mini" style="margin-top: 10px">Programación</p>
+        <div class="fila" style="gap: 10px">{% for e in TALLER.equipos_programacion %}<span class="chip">{{ e }}</span>{% endfor %}</div>
+      </div>
+    </div>
+    <div class="tecnologia-foto" data-reveal>
+      {% foto "scanner.jpg" "scanner conectado al vehículo" "1200 × 1000" %}
+      <div class="glass cifras-cristal">
+        <div><span class="ico ico-s">{% icono "medalla" %}</span><p class="num" style="margin-top: 12px"><span data-count="{{ TALLER.anios_experiencia }}">{{ TALLER.anios_experiencia }}</span>+</p><span class="pq">años de experiencia</span></div>
+        <div><span class="ico ico-s">{% icono "escudo" %}</span><p class="num" style="margin-top: 12px"><span data-count="{{ TALLER.garantia_meses }}">{{ TALLER.garantia_meses }}</span> <small style="font-size: 20px">meses</small></p><span class="pq">de garantía en cajas</span></div>
+        <div><span class="ico ico-s">{% icono "estrella" %}</span><p class="num" style="margin-top: 12px"><span data-count="{{ TALLER.resenas.puntaje }}" data-dec="1">{{ TALLER.resenas.puntaje }}</span></p><span class="pq">en Google · {{ TALLER.resenas.cantidad }} reseñas</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# 5. Productos destacados #}
+{% if productos %}
+<section class="sec">
+  <div class="contenedor">
+    <div class="cab-sec" data-reveal>
+      <div><p class="eyebrow">Tienda</p><h2>Repuestos y kits<br><strong>para tu caja</strong></h2></div>
+      <a class="btn btn-borde" href="{% url 'tienda:catalogo' %}">Ir a la tienda{% icono "flecha" "flecha" %}</a>
+    </div>
+    {% with p=productos.0 %}
+    <article class="glass destacado" data-reveal>
+      <a class="destacado-foto" href="{{ p.get_absolute_url }}" tabindex="-1" aria-hidden="true">{% include "tienda/_imagen.html" %}</a>
+      <div class="destacado-txt">
+        <div class="entre"><span class="mini rojo">Producto destacado</span><span class="pq" style="font-weight: 700">01 / 0{{ productos|length }}</span></div>
+        <p class="mini" style="margin-top: 8px">{{ p.categoria.nombre }}{% if p.marca %} · {{ p.marca }}{% endif %}</p>
+        <h3><a href="{{ p.get_absolute_url }}">{{ p.nombre }}</a></h3>
+        {% if p.compatibilidad %}<p class="dato" style="gap: 10px; font-size: 15px; color: #171417">{% icono "auto" "rojo" %}Compatible: {{ p.compatibilidad }}</p>{% endif %}
+        <div class="fila" style="gap: 14px; margin-top: 6px">
+          {% if p.precio is not None %}<span class="precio" style="font-size: 34px">{{ p.precio|pesos }}</span>{% else %}<span class="precio precio-consultar">Precio a consultar</span>{% endif %}
+          <span class="estado e-neutro">{{ p.stock }} disponible{{ p.stock|pluralize }}</span>
+        </div>
+        <div class="fila" style="gap: 12px; margin-top: 8px">
+          {% if es_personal %}
+            {% if perms.tienda.view_producto %}<a class="btn btn-borde" href="{% url 'gestion:producto' p.pk %}">Ver en el panel</a>{% endif %}
+          {% elif p.se_vende_en_linea %}
+            <form method="post" action="{% url 'tienda:agregar' p.pk %}" data-agregar>
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <input type="hidden" name="cantidad" value="1">
+              <button class="btn btn-rojo" type="submit">{% icono "carrito" %}Agregar al carrito</button>
+            </form>
+          {% endif %}
+          <a class="btn btn-borde" href="{{ p.get_absolute_url }}">Ver detalle</a>
+        </div>
+      </div>
+    </article>
+    {% endwith %}
+    {% if productos|length > 1 %}
+    <div class="productos" style="margin-top: 24px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))" data-reveal-grupo>
+      {% for p in productos|slice:"1:" %}{% include "tienda/_tarjeta.html" %}{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{# 6. Reseñas #}
+<section class="sec">
+  <div class="contenedor">
+    <div class="cab-sec" data-reveal>
+      <div><p class="eyebrow">Opiniones</p><h2>Lo que dicen<br><strong>nuestros clientes</strong></h2></div>
+    </div>
+    <div class="resenas" data-reveal-grupo>
+      <div class="glass-osc resena-puntaje">
+        <p class="mini" style="color: rgba(255,255,255,.7)">Google · reseñas</p>
+        <p class="num">{{ TALLER.resenas.puntaje }}</p>
+        <div class="estrellas" aria-label="{{ TALLER.resenas.puntaje }} de 5 estrellas">{% icono "estrella" %}{% icono "estrella" %}{% icono "estrella" %}{% icono "estrella" %}{% icono "estrella" %}</div>
+        <p style="font-size: 16px; color: rgba(255,255,255,.82)">{{ TALLER.resenas.cantidad }} reseñas en Google</p>
+        <a class="btn btn-borde-blanco" href="{{ TALLER.resenas_url }}" target="_blank" rel="noopener" style="align-self: flex-start; margin-top: auto">Ver reseñas en Google{% icono "flecha-diag" "flecha" %}</a>
+      </div>
+      {% for t in TALLER.testimonios|slice:":2" %}
+      <figure class="glass lift resena">
+        {% icono "comillas" "i-xl rojo" %}
+        <blockquote>{{ t.texto }}</blockquote>
+        <figcaption class="fila" style="gap: 14px; margin-top: auto">
+          <span class="circ c-osc" aria-hidden="true" style="font-weight: 800">{{ t.nombre|first }}</span>
+          <span class="col" style="gap: 2px"><span class="h4" style="font-size: 16px">{{ t.nombre }}</span><span class="pq">Reseña de Google · 5 estrellas</span></span>
+        </figcaption>
+      </figure>
+      {% empty %}
+      <div class="glass resena-sin">
+        {% icono "comillas" "i-xl rojo" %}
+        <p class="h3" style="font-weight: 300; font-size: 28px">Más de {{ TALLER.resenas.cantidad }} clientes ya nos calificaron con <strong>{{ TALLER.resenas.puntaje }} estrellas</strong></p>
+        <p class="txt">Lee lo que cuentan de su experiencia en el taller, directamente en Google.</p>
+        <a class="enlace" href="{{ TALLER.resenas_url }}" target="_blank" rel="noopener">Leer las reseñas {% icono "flecha" "i-s" %}</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# 7. Mapa #}
+<section class="sec" style="padding-top: 32px">
+  <div class="contenedor">
+    <div class="mapa-caja" data-reveal>
+      <iframe title="Ubicación de HI-TRAMATIC en Laureles, Medellín" src="https://www.google.com/maps?q={{ TALLER.mapa_consulta|urlencode }}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <div class="glass mapa-tarjeta">
+        <p class="eyebrow">Visítanos</p>
+        <h2 style="font-size: 38px">En <strong>Laureles</strong>, Medellín</h2>
+        <p class="dato" style="gap: 12px; align-items: flex-start; font-size: 16px; color: #171417">{% icono "ubicacion" "rojo" %}{{ TALLER.direccion }}</p>
+        <dl class="horario">{% for dia, horas in TALLER.horario %}<div><dt>{{ dia }}</dt><dd>{{ horas }}</dd></div>{% endfor %}</dl>
+        <div class="fila" style="gap: 12px; margin-top: auto">
+          <a class="btn btn-rojo" href="https://www.google.com/maps/search/?api=1&amp;query={{ TALLER.mapa_consulta|urlencode }}" target="_blank" rel="noopener">Cómo llegar{% icono "flecha" "flecha" %}</a>
+          <a class="btn btn-borde" href="https://wa.me/{{ TALLER.whatsapp }}" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# 8. Llamado final #}
+{% with h=CITAS_CFG.HORAS_LIMITE_CAMBIO|stringformat:"d" %}
+{% include "core/_banda.html" with titulo_ligero="¿Tu caja automática da" titulo_fuerte="señales de falla?" etiqueta="Agenda tu diagnóstico" texto="Elige el día y la hora en línea. Se confirma al instante y puedes cambiarla hasta "|add:h|add:" horas antes." %}
+{% endwith %}
+{% endblock %}

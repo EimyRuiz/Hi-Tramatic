@@ -1,0 +1,135 @@
+{% extends "gestion/base.html" %}
+{% load tienda_extras %}
+
+{% block titulo_gestion %}Resumen{% endblock %}
+
+{% block gestion %}
+<div class="panel-cab">
+  <div>
+    <p class="eyebrow">{{ hoy|date:"l j \d\e F" }}</p>
+    <h1 style="margin-top: 16px">Hola, <strong>{{ user.first_name|default:"equipo" }}</strong></h1>
+  </div>
+</div>
+
+<div class="cifras">
+  {% if citas_hoy is not None %}
+  <a class="cifra" href="{% url 'gestion:citas' %}?dia={{ hoy|date:'Y-m-d' }}">
+    <span class="ico cifra-ico">{% icono "calendario" "i-l" %}</span>
+    <span class="cifra-titulo">Citas hoy</span>
+    <strong>{{ citas_hoy|length }}</strong>
+    <span class="cifra-nota">{{ semana.total }} en la semana</span>
+  </a>
+  {% endif %}
+  {% if pedidos %}
+  <a class="cifra{% if pedidos.total %} cifra-alerta{% endif %}" href="{% url 'gestion:pedidos' %}">
+    <span class="ico cifra-ico">{% icono "recibo" "i-l" %}</span>
+    <span class="cifra-titulo">Pedidos por atender</span>
+    <strong>{{ pedidos.total }}</strong>
+    <span class="cifra-nota">{{ pedidos.esperando_pago }} esperando pago</span>
+  </a>
+  {% endif %}
+  {% if ventas %}
+  <a class="cifra cifra-osc" href="{% url 'gestion:ventas' %}">
+    <span class="ico cifra-ico">{% icono "grafica" "i-l" %}</span>
+    <span class="cifra-titulo">Ventas de {{ ventas.mes }}</span>
+    <strong>{{ ventas.total|pesos }}</strong>
+    <span class="cifra-nota">
+      {{ ventas.pedidos }} pedido{{ ventas.pedidos|pluralize }}{% if ventas.cambio is not None %} ·
+        <span class="tendencia">{% if ventas.cambio > 0 %}<span aria-hidden="true">▲</span> {{ ventas.cambio_abs }} % más{% elif ventas.cambio < 0 %}<span aria-hidden="true">▼</span> {{ ventas.cambio_abs }} % menos{% else %}Igual{% endif %} que en {{ ventas.mes_anterior }}</span>
+      {% endif %}
+    </span>
+  </a>
+  {% endif %}
+  {% if stock %}
+  <a class="cifra{% if stock.total %} cifra-alerta{% endif %}" href="{% url 'gestion:productos' %}?estado=stock_bajo">
+    <span class="ico cifra-ico">{% icono "caja" "i-l" %}</span>
+    <span class="cifra-titulo">Stock bajo</span>
+    <strong>{{ stock.total }}</strong>
+    <span class="cifra-nota">{{ stock.agotados }} agotado{{ stock.agotados|pluralize }}</span>
+  </a>
+  {% endif %}
+</div>
+
+{% if semana %}
+<section class="bloque">
+  <div class="bloque-cab">
+    <h2>Esta semana</h2>
+    <a class="enlace" href="{% url 'gestion:citas' %}">Ver calendario {% icono "flecha" "i-s" %}</a>
+  </div>
+  <ol class="semana" aria-label="Citas por día, del {{ semana.desde|date:'j \d\e F' }} al {{ semana.hasta|date:'j \d\e F' }}">
+    {% for d in semana.dias %}
+    <li>
+      <a class="semana-dia{% if d.hoy %} hoy{% endif %}{% if d.pasado %} pasado{% endif %}" href="{% url 'gestion:citas' %}?anio={{ d.fecha.year }}&amp;mes={{ d.fecha.month }}&amp;dia={{ d.fecha|date:'Y-m-d' }}">
+        <span>{{ d.nombre }} {{ d.fecha.day }}</span>
+        <strong>{{ d.n }}</strong>
+        <small>cita{{ d.n|pluralize }}</small>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+<div class="bloques">
+  {% if citas_hoy is not None %}
+  <section class="bloque">
+    <div class="bloque-cab"><h2>Citas de hoy</h2></div>
+    {% for c in citas_hoy %}
+    <a class="fila-resumen" href="{% url 'gestion:cita' c.pk %}">
+      <strong class="fila-hora">{{ c.hora|time:"g:i a" }}</strong>
+      <span><b>{{ c.cliente.nombre_completo }}</b><br><small>{{ c.vehiculo }} · {{ c.get_tipo_display }}</small></span>
+      <span class="badge badge-{{ c.estado }}">{{ c.get_estado_display }}</span>
+    </a>
+    {% empty %}
+    <p class="vacio">No hay citas hoy.</p>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if pedidos %}
+  <section class="bloque">
+    <div class="bloque-cab"><h2>Pedidos por atender</h2></div>
+    {% for p in pedidos.lista %}
+    <a class="fila-resumen" href="{% url 'gestion:pedido' p.pk %}">
+      <strong>Pedido {{ p.codigo }}</strong>
+      <span>{{ p.cliente.nombre_completo }}<br><small>{{ p.creado|date:"j M, g:i a" }}{% if p.canal == "whatsapp" %} · WhatsApp{% endif %} · {{ p.total|pesos }}</small></span>
+      <span class="badge badge-pedido-{{ p.estado }}{% if p.pago_en_revision %} badge-pedido-revision{% endif %}">{{ p.estado_texto }}</span>
+    </a>
+    {% empty %}
+    <p class="vacio">No hay pedidos por atender.</p>
+    {% endfor %}
+    {% if pedidos.total > pedidos.lista|length %}<p class="ayuda">Y {{ pedidos.total|add:"-10" }} más.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if stock %}
+  <section class="bloque" id="stock-bajo">
+    <div class="bloque-cab"><h2>Productos con stock bajo</h2></div>
+    {% for p in stock.lista %}
+    <a class="fila-resumen" href="{% url 'gestion:producto' p.pk %}">
+      <strong class="fila-stock{% if not p.stock %} agotado{% endif %}">{{ p.stock }}</strong>
+      <span>{{ p.nombre }}<br><small>{{ p.categoria.nombre }}{% if p.referencia %} · {{ p.referencia }}{% endif %} · alerta en {{ p.stock_minimo }}</small></span>
+      {% if not p.stock %}<span class="badge badge-cancelada">Agotado</span>{% endif %}
+    </a>
+    {% empty %}
+    <p class="vacio">Todos los productos tienen stock suficiente.</p>
+    {% endfor %}
+    {% if stock.total > stock.lista|length %}<p class="ayuda">Y {{ stock.total|add:"-10" }} más.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if ventas %}
+  <section class="bloque">
+    <div class="bloque-cab"><h2>Ventas de {{ ventas.mes }}</h2></div>
+    <dl class="ficha ficha-ventas">
+      <div><dt>Subtotal sin IVA</dt><dd>{{ ventas.subtotal|pesos }}</dd></div>
+      <div><dt>IVA</dt><dd>{{ ventas.iva|pesos }}</dd></div>
+      <div><dt>Total</dt><dd><strong>{{ ventas.total|pesos }}</strong></dd></div>
+      <div><dt>Venta promedio</dt><dd>{{ ventas.promedio|pesos }}</dd></div>
+      <div><dt>Mismos días de {{ ventas.mes_anterior }}</dt><dd>{{ ventas.anterior.total|pesos }} · {{ ventas.anterior.pedidos }} pedido{{ ventas.anterior.pedidos|pluralize }}</dd></div>
+    </dl>
+    <p class="ayuda">Cuenta los pedidos con pago confirmado este mes que no se cancelaron.</p>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

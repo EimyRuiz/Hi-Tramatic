@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Reprogramar cita · HI-TRAMATIC{% endblock %}
+
+{% block contenido %}
+<section class="cabecera" style="padding-bottom: 72px">
+  <div class="contenedor capa">
+    <p class="eyebrow">Mis citas</p>
+    <h1>Reprogramar <strong>cita</strong></h1>
+    <p class="lead">Ahora: {{ cita.fecha|date:"l j \d\e F" }} · {{ cita.hora_texto }} · {{ cita.vehiculo }}</p>
+  </div>
+</section>
+
+<section class="sec" style="padding-top: 0">
+  <div class="contenedor agendar-grid">
+    <form method="post" class="form-pasos" id="form-cita" novalidate
+          data-franjas-url="{% url 'citas:franjas' %}"
+          data-cita="{{ cita.pk }}"
+          data-hora="{{ form.hora.value|default_if_none:'' }}">
+      {% csrf_token %}
+      {% for e in form.non_field_errors %}<p class="caja-error">{{ e }}</p>{% endfor %}
+      <fieldset class="paso-form">
+        <legend><span class="paso-form-num">1</span> Nuevo día y hora</legend>
+        <div class="form-grid">
+          {% include "tienda/_campo.html" with campo=form.fecha %}
+          <div class="campo campo-hora{% if form.hora.errors %} campo-error{% endif %}">
+            <label for="{{ form.hora.id_for_label }}">{{ form.hora.label }}</label>
+            {{ form.hora }}
+            {% for e in form.hora.errors %}<small class="error">{{ e }}</small>{% endfor %}
+          </div>
+        </div>
+        <div class="horas" data-horas hidden aria-label="Horas disponibles" role="group"></div>
+        <p class="aviso" id="aviso-hora" role="status" aria-live="polite"></p>
+      </fieldset>
+      <div class="acciones">
+        <button class="btn btn-rojo" type="submit">Guardar nueva fecha</button>
+        <a class="btn btn-fantasma" href="{% url 'cuentas:panel' %}">Volver</a>
+      </div>
+    </form>
+    <aside class="glass reglas">
+      <h2>Recuerda</h2>
+      <ul class="lista-check">
+        <li>Puedes cambiar la cita hasta {{ CITAS_CFG.HORAS_LIMITE_CAMBIO }} horas antes.</li>
+        <li>Te enviaremos un correo con los nuevos detalles.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/agendar.js' %}" defer></script>{% endblock %}

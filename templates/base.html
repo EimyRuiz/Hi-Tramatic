@@ -1,0 +1,153 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}HI-TRAMATIC · Cajas automáticas en Medellín{% endblock %}</title>
+  <meta name="description" content="{% block descripcion %}Taller especializado en reparación de cajas automáticas, mantenimiento con repuestos nuevos, diagnóstico con scanner profesional y programación de módulos en Laureles, Medellín.{% endblock %}">
+  <meta name="theme-color" content="#f5f1ee">
+  <link rel="icon" href="{% static 'img/favicon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/hitramatic.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+{% block cabecera %}
+{% with vista=request.resolver_match.view_name|default:"" espacio=request.resolver_match.namespace|default:"" %}
+<header class="nav" id="nav">
+  <div class="contenedor nav-in">
+    <a class="marca" href="{% url 'core:inicio' %}" aria-label="HI-TRAMATIC, inicio"><span class="rojo">HI</span>-TRAMATIC</a>
+
+    <div class="nav-movil">
+      {% if not es_personal %}
+      <a class="circ circ-s" href="{% url 'tienda:carrito' %}" aria-label="Carrito, {{ carrito_unidades|default:0 }} producto{{ carrito_unidades|pluralize }}" data-carrito>{% icono "carrito" "i-s" %}<span class="nav-carrito-n" data-carrito-n{% if not carrito_unidades %} hidden{% endif %}>{{ carrito_unidades }}</span></a>
+      {% endif %}
+      <button class="circ circ-s nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu">{% icono "menu" "i-s" %}<span class="sr">Menú</span></button>
+    </div>
+
+    <nav class="nav-menu" id="nav-menu" aria-label="Principal">
+      <div class="nav-enlaces">
+        <a href="{% url 'core:inicio' %}"{% if vista == "core:inicio" %} class="activo" aria-current="page"{% endif %}>Inicio</a>
+        <a href="{% url 'core:servicios' %}"{% if vista == "core:servicios" %} class="activo" aria-current="page"{% endif %}>Servicios</a>
+        <a href="{% url 'tienda:catalogo' %}"{% if espacio == "tienda" %} class="activo"{% endif %}{% if vista == "tienda:catalogo" %} aria-current="page"{% endif %}>Tienda</a>
+        <a href="{% url 'core:nosotros' %}"{% if vista == "core:nosotros" %} class="activo" aria-current="page"{% endif %}>Nosotros</a>
+        <a href="{% url 'core:contacto' %}"{% if vista == "core:contacto" %} class="activo" aria-current="page"{% endif %}>Contacto</a>
+      </div>
+      <div class="nav-acciones">
+        <span class="nav-sep" aria-hidden="true"></span>
+        <div class="nav-buscar-caja">
+          <button class="circ" type="button" data-buscar aria-expanded="false" aria-controls="nav-buscar" aria-label="Buscar repuestos">{% icono "lupa" %}</button>
+          <form class="nav-buscar" id="nav-buscar" action="{% url 'tienda:catalogo' %}" method="get" role="search" hidden>
+            <label class="sr" for="nav-buscar-q">Buscar en la tienda</label>
+            <input id="nav-buscar-q" type="search" name="q" placeholder="Buscar repuestos: 6T40, Cruze, filtro…" autocomplete="off">
+            <button class="btn btn-rojo btn-sm" type="submit">Buscar</button>
+          </form>
+        </div>
+        {% if es_personal %}
+        {# El personal no compra ni agenda: solo vuelve a su panel. #}
+        <a class="btn btn-rojo" href="{% url 'gestion:inicio' %}">{% icono "cuadros" %}Volver al panel</a>
+        {% else %}
+        <a class="circ oculta-movil" href="{% url 'tienda:carrito' %}" aria-label="Carrito, {{ carrito_unidades|default:0 }} producto{{ carrito_unidades|pluralize }}" data-carrito>{% icono "carrito" %}<span class="nav-carrito-n" data-carrito-n{% if not carrito_unidades %} hidden{% endif %}>{{ carrito_unidades }}</span></a>
+        {% if user.is_authenticated %}
+        <a class="nav-ingresar" href="{% url 'cuentas:panel' %}">{% icono "usuario" %}Mi cuenta</a>
+        {% else %}
+        <a class="nav-ingresar" href="{% url 'cuentas:login' %}?next={{ request.get_full_path|urlencode }}" data-abrir-modal="login">{% icono "usuario" %}Ingresar</a>
+        {% endif %}
+        <a class="btn btn-rojo nav-agendar" href="{% url 'citas:agendar' %}">{% icono "calendario" %}Agendar cita</a>
+        {% endif %}
+      </div>
+    </nav>
+  </div>
+</header>
+
+{% if not es_personal %}
+<nav class="tabbar glass" aria-label="Accesos rápidos">
+  <a href="{% url 'core:inicio' %}" aria-label="Inicio"{% if vista == "core:inicio" %} class="activo" aria-current="page"{% endif %}>{% icono "inicio" %}</a>
+  <a href="{% url 'core:servicios' %}" aria-label="Servicios"{% if vista == "core:servicios" %} class="activo" aria-current="page"{% endif %}>{% icono "cuadros" %}</a>
+  <a class="tab-agendar" href="{% url 'citas:agendar' %}" aria-label="Agendar cita">{% icono "calendario" %}</a>
+  <a href="{% url 'tienda:catalogo' %}" aria-label="Tienda"{% if espacio == "tienda" %} class="activo"{% endif %}>{% icono "bolsa" %}</a>
+  {% if user.is_authenticated %}
+  <a href="{% url 'cuentas:panel' %}" aria-label="Mi cuenta"{% if espacio == "cuentas" %} class="activo"{% endif %}>{% icono "usuario" %}</a>
+  {% else %}
+  <a href="{% url 'cuentas:login' %}?next={{ request.get_full_path|urlencode }}" aria-label="Ingresar" data-abrir-modal="login">{% icono "usuario" %}</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endwith %}
+{% endblock %}
+
+{% block mensajes %}
+{% if messages %}
+<div class="mensajes contenedor" role="status">
+  {% for m in messages %}<p class="mensaje mensaje-{{ m.tags }}">{{ m }}</p>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+
+<div class="aviso-flotante" id="aviso-flotante" role="status" aria-live="polite" hidden></div>
+
+<main id="contenido">
+{% block contenido %}{% endblock %}
+</main>
+
+{% block pie %}
+<footer class="pie">
+  <svg class="pie-curva" viewBox="0 0 1600 220" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 220C460 150 1040 110 1600 40v180Z" fill="rgba(255,255,255,.4)"/>
+    <path d="M0 120C150 150 300 185 470 220H0Z" fill="#9b0426"/>
+    <path d="M0 96C520 150 1080 120 1600 10" fill="none" stroke="#9b0426" stroke-width="1" opacity=".45"/>
+  </svg>
+  <div class="contenedor">
+    <div class="glass pie-caja">
+      <div class="col" style="gap: 18px">
+        <p class="marca"><span class="rojo">HI</span>-TRAMATIC</p>
+        <p class="txt" style="max-width: 32ch">Taller especializado en cajas automáticas de todas las marcas. Laureles, Medellín.</p>
+        <div class="fila" style="gap: 10px">
+          {% for red in TALLER.redes %}
+            {% if red.url %}<a class="chip chip-s" href="{{ red.url }}" target="_blank" rel="noopener">{{ red.nombre }} · {{ red.usuario }}</a>{% else %}<span class="chip chip-s">{{ red.nombre }} · {{ red.usuario }}</span>{% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      <div>
+        <p class="mini">Visítanos</p>
+        <p class="pie-dato">{% icono "ubicacion" %}<span>{{ TALLER.direccion }}<br>{{ TALLER.ciudad }}</span></p>
+        <p class="pie-dato">{% icono "reloj" %}<span>{% for dia, horas in TALLER.horario %}{{ dia }} · {{ horas }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</span></p>
+      </div>
+      <div>
+        <p class="mini">Escríbenos</p>
+        <p style="margin-bottom: 14px"><a class="btn btn-rojo" href="https://wa.me/{{ TALLER.whatsapp }}" target="_blank" rel="noopener">{% icono "whatsapp" %}WhatsApp {{ TALLER.telefono_visible }}</a></p>
+        <p><a class="pie-dato" href="mailto:{{ TALLER.correo }}">{% icono "correo" %}{{ TALLER.correo }}</a></p>
+      </div>
+      <div>
+        <p class="mini">El sitio</p>
+        <div class="pie-enlaces">
+          <a href="{% url 'core:servicios' %}">Servicios</a>
+          <a href="{% url 'tienda:catalogo' %}">Tienda de repuestos</a>
+          {% if not es_personal %}<a href="{% url 'citas:agendar' %}">Agendar cita</a>
+          <a href="{% url 'cuentas:panel' %}">Mi cuenta</a>{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="pie-base">
+      <p>© {% now "Y" %} {{ TALLER.razon_social }} · Todos los derechos reservados</p>
+      <a href="{% url 'core:privacidad' %}">Tratamiento de datos personales</a>
+    </div>
+  </div>
+</footer>
+
+<a class="wa" href="https://wa.me/{{ TALLER.whatsapp }}?text=Hola%20HI-TRAMATIC%2C%20quiero%20informaci%C3%B3n" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">{% icono "whatsapp" %}</a>
+{% endblock %}
+
+{% if not user.is_authenticated %}{% include "partials/modal_cuentas.html" %}{% endif %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="{% static 'js/site.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

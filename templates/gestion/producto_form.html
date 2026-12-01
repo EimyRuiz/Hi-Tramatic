@@ -1,0 +1,91 @@
+{% extends "gestion/base.html" %}
+
+{% block titulo_gestion %}{% if producto %}Editar {{ producto.nombre }}{% else %}Nuevo producto{% endif %}{% endblock %}
+
+{% block gestion %}
+<p class="migas"><a href="{% if producto %}{% url 'gestion:producto' producto.pk %}{% else %}{% url 'gestion:productos' %}{% endif %}">← Volver</a></p>
+<div class="panel-cab"><div><p class="eyebrow">Gestión</p><h1 style="margin-top: 16px">{% if producto %}Editar <strong>producto</strong>{% else %}Nuevo <strong>producto</strong>{% endif %}</h1></div></div>
+
+<form class="formulario-producto" method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% for e in form.non_field_errors %}<p class="caja-error">{{ e }}</p>{% endfor %}
+
+  <fieldset class="grupo">
+    <legend>Datos</legend>
+    <div class="form-grid">
+      {% include "tienda/_campo.html" with campo=form.nombre %}
+      {% include "tienda/_campo.html" with campo=form.categoria %}
+      {% include "tienda/_campo.html" with campo=form.referencia %}
+      {% include "tienda/_campo.html" with campo=form.marca %}
+    </div>
+    {% include "tienda/_campo.html" with campo=form.descripcion %}
+  </fieldset>
+
+  <fieldset class="grupo">
+    <legend>Precio e inventario</legend>
+    <div class="form-grid">
+      {% include "tienda/_campo.html" with campo=form.precio_venta %}
+      {% include "tienda/_campo.html" with campo=form.iva_porcentaje %}
+    </div>
+    <p class="precio-calculo" data-precio-calculo aria-live="polite">{{ form.resumen_precio }}</p>
+    <div class="form-grid">
+      {% if form.stock_inicial %}{% include "tienda/_campo.html" with campo=form.stock_inicial %}{% else %}
+      <div class="campo"><label>Unidades disponibles</label><p class="ayuda">Hay <strong>{{ producto.stock }}</strong>. Para cambiarlo usa «Ajustar stock» en la ficha del producto, así queda en el historial.</p></div>
+      {% endif %}
+      {% include "tienda/_campo.html" with campo=form.stock_minimo %}
+    </div>
+    <div class="checks">
+      <label class="opcion">{{ form.activo }} <span>Visible en la tienda</span></label>
+      <label class="opcion">{{ form.destacado }} <span>Destacado (sale primero)</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset class="grupo">
+    <legend>Vehículos compatibles</legend>
+    <p class="ayuda">Una fila por vehículo o rango de años. La búsqueda de la tienda encuentra el producto por marca, modelo o caja. Si necesitas más filas, guarda y vuelve a editar.</p>
+    {{ compat.management_form }}
+    {% for e in compat.non_form_errors %}<p class="caja-error">{{ e }}</p>{% endfor %}
+    <div class="tabla-scroll">
+    <table class="tabla tabla-form">
+      <thead><tr><th>Marca</th><th>Modelo</th><th>Desde</th><th>Hasta</th><th>Caja</th><th>Quitar</th></tr></thead>
+      <tbody>
+        {% for f in compat %}
+        <tr>
+          {% for campo in f.visible_fields %}{% if campo.name != "DELETE" %}
+          <td{% if campo.errors %} class="campo-error"{% endif %}>{{ campo }}{% for e in campo.errors %}<small class="error">{{ e }}</small>{% endfor %}</td>
+          {% endif %}{% endfor %}
+          <td>{% if f.instance.pk %}{{ f.DELETE }}{% endif %}{% for h in f.hidden_fields %}{{ h }}{% endfor %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% include "tienda/_campo.html" with campo=form.compatibilidad %}
+  </fieldset>
+
+  <fieldset class="grupo">
+    <legend>Fotos</legend>
+    {% include "tienda/_campo.html" with campo=form.imagen %}
+    <p class="ayuda">Fotos adicionales (hasta 6, JPG, PNG o WEBP de máximo 5 MB):</p>
+    {{ fotos.management_form }}
+    {% for e in fotos.non_form_errors %}<p class="caja-error">{{ e }}</p>{% endfor %}
+    <div class="fotos-form">
+      {% for f in fotos %}
+      <div class="foto-form{% if f.errors %} campo-error{% endif %}">
+        {% if f.instance.pk %}<img src="{{ f.instance.imagen.url }}" alt="">{% endif %}
+        {{ f.imagen }}
+        <label>Orden {{ f.orden }}</label>
+        {% if f.instance.pk %}<label class="opcion">{{ f.DELETE }} <span>Quitar</span></label>{% endif %}
+        {% for h in f.hidden_fields %}{{ h }}{% endfor %}
+        {% for e in f.imagen.errors %}<small class="error">{{ e }}</small>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <div class="acciones">
+    <button class="btn btn-rojo" type="submit">Guardar</button>
+    <a class="btn btn-fantasma" href="{% if producto %}{% url 'gestion:producto' producto.pk %}{% else %}{% url 'gestion:productos' %}{% endif %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block titulo %}Mi cuenta · HI-TRAMATIC{% endblock %}
+{% block bodyclass %}en-panel{% endblock %}
+{# Los paneles no llevan el pie del sitio. #}
+{% block pie %}{% endblock %}
+
+{% block contenido %}
+<section class="panel">
+  <svg class="arco" viewBox="0 0 900 900" aria-hidden="true" style="right: -160px; top: 0; width: 860px; opacity: .4"><path d="M30 760A460 460 0 0 1 820 70" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+  <div class="contenedor panel-grid capa">
+    <aside class="glass panel-nav">
+      <p class="panel-saludo">Hola,<strong>{{ user.first_name|default:user.email }}</strong></p>
+      <nav aria-label="Mi cuenta">
+        <a href="{% url 'cuentas:panel' %}"{% if seccion == 'citas' %} class="activo" aria-current="page"{% endif %}>{% icono "calendario" %}Mis citas</a>
+        <a href="{% url 'cuentas:pedidos' %}"{% if seccion == 'pedidos' %} class="activo" aria-current="page"{% endif %}>{% icono "recibo" %}Mis pedidos</a>
+        <a href="{% url 'cuentas:vehiculos' %}"{% if seccion == 'vehiculos' %} class="activo" aria-current="page"{% endif %}>{% icono "auto" %}Mis vehículos</a>
+        <a href="{% url 'cuentas:perfil' %}"{% if seccion == 'perfil' %} class="activo" aria-current="page"{% endif %}>{% icono "usuario" %}Mi perfil</a>
+      </nav>
+      <form method="post" action="{% url 'cuentas:logout' %}">
+        {% csrf_token %}
+        <button class="panel-salir" type="submit">{% icono "salir" %}Cerrar sesión</button>
+      </form>
+    </aside>
+    <div class="panel-main">
+      {% block panel %}{% endblock %}
+    </div>
+  </div>
+</section>
+{% endblock %}

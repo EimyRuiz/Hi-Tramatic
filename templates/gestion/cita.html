@@ -1,0 +1,90 @@
+{% extends "gestion/base.html" %}
+{% load gestion_extras %}
+
+{% block titulo_gestion %}Cita del {{ cita.fecha|date:"j \d\e F" }}{% endblock %}
+
+{% block gestion %}
+<p class="migas"><a href="{{ volver }}">← Calendario, {{ cita.fecha|date:"l j \d\e F" }}</a></p>
+
+<div class="panel-cab">
+  <div>
+    <p class="eyebrow">{{ cita.get_tipo_display }} · {{ cita.duracion_min }} min</p>
+    <h1>{{ cita.fecha|date:"l j \d\e F" }} · {{ cita.hora_texto }}</h1>
+  </div>
+  <span class="badge badge-{{ cita.estado }}">{{ cita.get_estado_display }}</span>
+</div>
+
+{% if cita.estado == cita.Estado.POSPUESTA %}
+<p class="mensaje mensaje-warning">El taller movió esta cita. Cuando el cliente acepte la nueva fecha, confírmala.</p>
+{% endif %}
+
+<div class="cita-detalle">
+  <section class="dato-caja">
+    <h2>Falla que reporta</h2>
+    <p class="cita-falla-grande">{{ cita.falla|linebreaksbr }}</p>
+    {% if cita.nota_taller %}<p class="cita-nota"><strong>Nota para el cliente:</strong> {{ cita.nota_taller }}</p>{% endif %}
+  </section>
+
+  <section class="dato-caja">
+    <h2>Vehículo</h2>
+    <dl class="ficha">
+      <div><dt>Marca</dt><dd>{{ cita.vehiculo.marca }}</dd></div>
+      <div><dt>Modelo</dt><dd>{{ cita.vehiculo.modelo }}</dd></div>
+      <div><dt>Año</dt><dd>{{ cita.vehiculo.anio }}</dd></div>
+      <div><dt>Placa</dt><dd>{{ cita.vehiculo.placa|default:"—" }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="dato-caja">
+    <h2>Cliente</h2>
+    <dl class="ficha">
+      <div><dt>Nombre</dt><dd>{{ cita.cliente.nombre_completo }}</dd></div>
+      <div><dt>Celular</dt><dd>{% if cita.cliente.telefono %}<a class="enlace" href="tel:{{ cita.cliente.telefono }}">{{ cita.cliente.telefono }}</a> · <a class="enlace" href="https://wa.me/{{ cita.cliente.telefono|wa_cliente }}" target="_blank" rel="noopener">WhatsApp</a>{% else %}—{% endif %}</dd></div>
+      <div><dt>Correo</dt><dd><a class="enlace" href="mailto:{{ cita.cliente.email }}">{{ cita.cliente.email }}</a></dd></div>
+    </dl>
+  </section>
+</div>
+
+{% if perms.citas.change_cita and cita.es_activa %}
+<section class="bloque acciones-cita">
+  <h2 class="sub">Acciones</h2>
+  <div class="acciones">
+    {% if cita.estado == cita.Estado.POSPUESTA %}
+    <form method="post" action="{% url 'gestion:cita_confirmar' cita.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-rojo" type="submit">Confirmar cita</button>
+    </form>
+    {% endif %}
+    <a class="btn btn-linea" href="{% url 'gestion:cita_posponer' cita.pk %}">Posponer</a>
+    <form method="post" action="{% url 'gestion:cita_completar' cita.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-linea" type="submit">Marcar como completada</button>
+    </form>
+  </div>
+  <details class="cancelar-cita">
+    <summary>Cancelar la cita</summary>
+    <form method="post" action="{% url 'gestion:cita_cancelar' cita.pk %}" data-confirmar="¿Cancelar esta cita? Se le avisará al cliente por correo.">
+      {% csrf_token %}
+      <div class="campo">
+        <label for="motivo">Motivo (se le envía al cliente)</label>
+        <textarea id="motivo" name="motivo" rows="2" maxlength="500"></textarea>
+      </div>
+      <button class="btn btn-fantasma btn-sm" type="submit">Cancelar la cita y avisar al cliente</button>
+    </form>
+  </details>
+</section>
+{% endif %}
+
+<section class="bloque">
+  <h2 class="sub">Otras citas de este vehículo</h2>
+  {% for c in historial %}
+  <a class="fila-resumen" href="{% url 'gestion:cita' c.pk %}">
+    <strong class="fila-hora">{{ c.fecha|date:"d/m/Y" }}</strong>
+    <span>{{ c.get_tipo_display }}<br><small>{{ c.falla|truncatechars:80 }}</small></span>
+    <span class="badge badge-{{ c.estado }}">{{ c.get_estado_display }}</span>
+  </a>
+  {% empty %}
+  <p class="vacio">Es la primera cita de este vehículo.</p>
+  {% endfor %}
+</section>
+{% endblock %}

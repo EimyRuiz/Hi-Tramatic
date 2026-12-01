@@ -1,0 +1,2 @@
+{# Foto real si el archivo existe en static/img/fotos/; si no, un recuadro que dice qué foto va aquí. #}
+{% if url %}<img class="foto {{ clases }}" src="{{ url }}" alt="{{ que_va }}" loading="lazy">{% else %}<div class="ph foto {{ clases }}" role="img" aria-label="Espacio para foto: {{ que_va }}"><span class="ph-et">{% icono "camara" "i-s" %}Foto · {{ que_va }}{% if tamano %} · {{ tamano }}{% endif %}</span></div>{% endif %}

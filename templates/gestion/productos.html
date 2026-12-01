@@ -1,0 +1,62 @@
+{% extends "gestion/base.html" %}
+{% load tienda_extras %}
+
+{% block titulo_gestion %}Productos{% endblock %}
+
+{% block gestion %}
+<div class="panel-cab">
+  <div><p class="eyebrow">Gestión</p><h1 style="margin-top: 16px">Productos <strong>de la tienda</strong></h1></div>
+  {% if perms.tienda.add_producto %}<a class="btn btn-rojo btn-sm" href="{% url 'gestion:producto_nuevo' %}">Nuevo producto</a>{% endif %}
+</div>
+{% include "gestion/_tabs_productos.html" with tab="productos" %}
+
+<form class="filtros" method="get" role="search">
+  <label class="sr" for="f-q">Buscar</label>
+  <input id="f-q" type="search" name="q" value="{{ f.q }}" placeholder="Nombre, referencia, marca, vehículo o caja">
+  <label class="sr" for="f-cat">Categoría</label>
+  <select id="f-cat" name="categoria">
+    <option value="">Todas las categorías</option>
+    {% for c in categorias %}<option value="{{ c.pk }}"{% if f.categoria == c.pk|stringformat:"d" %} selected{% endif %}>{{ c.nombre }}{% if not c.activa %} (oculta){% endif %}</option>{% endfor %}
+  </select>
+  <label class="sr" for="f-estado">Estado</label>
+  <select id="f-estado" name="estado">
+    <option value="">Todos</option>
+    <option value="activos"{% if f.estado == "activos" %} selected{% endif %}>Visibles en la tienda</option>
+    <option value="inactivos"{% if f.estado == "inactivos" %} selected{% endif %}>Ocultos</option>
+    <option value="stock_bajo"{% if f.estado == "stock_bajo" %} selected{% endif %}>Stock bajo</option>
+    <option value="consultar"{% if f.estado == "consultar" %} selected{% endif %}>Precio a consultar</option>
+  </select>
+  <button class="btn btn-linea btn-sm" type="submit">Filtrar</button>
+  {% if filtros_url %}<a class="enlace" href="{% url 'gestion:productos' %}">Quitar filtros</a>{% endif %}
+</form>
+
+<p class="ayuda">{{ pagina.paginator.count }} producto{{ pagina.paginator.count|pluralize }}</p>
+
+<div class="tabla-scroll">
+<table class="tabla">
+  <thead><tr><th></th><th>Producto</th><th>Categoría</th><th class="num">Precio con IVA</th><th class="num">Stock</th><th>Estado</th></tr></thead>
+  <tbody>
+    {% for p in pagina.object_list %}
+    <tr{% if not p.activo %} class="fila-inactiva"{% endif %}>
+      <td class="tabla-foto">{% if p.imagen %}<img src="{{ p.imagen.url }}" alt="" loading="lazy">{% endif %}</td>
+      <td><a class="enlace" href="{% url 'gestion:producto' p.pk %}">{{ p.nombre }}</a>{% if p.referencia %}<small>{{ p.referencia }}</small>{% endif %}</td>
+      <td>{{ p.categoria.nombre }}</td>
+      <td class="num">{% if p.precio is not None %}{{ p.precio|pesos }}{% else %}<span class="muted">A consultar</span>{% endif %}</td>
+      <td class="num"><span class="stock{% if p.precio_base is not None and p.stock_bajo %} stock-bajo{% endif %}{% if p.precio_base is not None and not p.stock %} stock-cero{% endif %}">{{ p.stock }}</span></td>
+      <td>{% if p.activo %}<span class="badge badge-confirmada">Visible</span>{% else %}<span class="badge badge-cancelada">Oculto</span>{% endif %}{% if p.destacado %} <span class="badge">Destacado</span>{% endif %}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" class="vacio">No hay productos con esos filtros.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if pagina.has_other_pages %}
+<nav class="paginas" aria-label="Páginas">
+  {% if pagina.has_previous %}<a class="btn btn-fantasma btn-sm" href="?{{ filtros_url }}&amp;pagina={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a class="btn btn-fantasma btn-sm" href="?{{ filtros_url }}&amp;pagina={{ pagina.next_page_number }}">Siguiente →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

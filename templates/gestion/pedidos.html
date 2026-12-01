@@ -1,0 +1,59 @@
+{% extends "gestion/base.html" %}
+{% load tienda_extras %}
+
+{% block titulo_gestion %}Pedidos{% endblock %}
+
+{% block gestion %}
+<div class="panel-cab"><div><p class="eyebrow">Gestión</p><h1 style="margin-top: 16px">Pedidos <strong>y ventas</strong></h1></div></div>
+{% include "gestion/_tabs_pedidos.html" %}
+
+<form class="filtros" method="get" role="search">
+  <label class="sr" for="f-q">Buscar</label>
+  <input id="f-q" type="search" name="q" value="{{ f.q }}" placeholder="N.º de pedido, cliente, celular o guía">
+  <label class="sr" for="f-estado">Estado</label>
+  <select id="f-estado" name="estado">
+    <option value="">Todos los estados</option>
+    {% for valor, nombre in estados %}<option value="{{ valor }}"{% if f.estado == valor %} selected{% endif %}>{{ nombre }}</option>{% endfor %}
+  </select>
+  <label class="sr" for="f-canal">Cómo se hizo</label>
+  <select id="f-canal" name="canal">
+    <option value="">Web y WhatsApp</option>
+    {% for valor, nombre in canales %}<option value="{{ valor }}"{% if f.canal == valor %} selected{% endif %}>{{ nombre }}</option>{% endfor %}
+  </select>
+  <label class="filtro-fecha">Desde <input type="date" name="desde" value="{{ f.desde }}"></label>
+  <label class="filtro-fecha">Hasta <input type="date" name="hasta" value="{{ f.hasta }}"></label>
+  <button class="btn btn-linea btn-sm" type="submit">Filtrar</button>
+  {% if filtros_url %}<a class="enlace" href="{% url 'gestion:pedidos' %}">Quitar filtros</a>{% endif %}
+</form>
+
+<p class="ayuda">{{ pagina.paginator.count }} pedido{{ pagina.paginator.count|pluralize }} · {{ total_filtrado|pesos }} sin contar los cancelados</p>
+
+<div class="tabla-scroll">
+<table class="tabla">
+  <thead><tr><th>Pedido</th><th>Fecha</th><th>Cliente</th><th>Canal</th><th class="num">Total</th><th>Estado</th><th>Guía</th></tr></thead>
+  <tbody>
+    {% for p in pagina.object_list %}
+    <tr{% if p.estado == "cancelado" %} class="fila-inactiva"{% endif %}>
+      <td><a class="enlace" href="{% url 'gestion:pedido' p.pk %}">{{ p.codigo }}</a></td>
+      <td>{{ p.creado|date:"d/m/Y g:i a" }}</td>
+      <td>{{ p.cliente.nombre_completo }}<small>{{ p.telefono|default:p.cliente.email }}</small></td>
+      <td>{{ p.get_canal_display }}</td>
+      <td class="num">{{ p.total|pesos }}</td>
+      <td><span class="badge badge-pedido-{{ p.estado }}{% if p.pago_en_revision %} badge-pedido-revision{% endif %}">{{ p.estado_texto }}</span></td>
+      <td>{% if p.guia %}{{ p.transportadora }} {{ p.guia }}{% else %}<span class="muted">—</span>{% endif %}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" class="vacio">No hay pedidos con esos filtros.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if pagina.has_other_pages %}
+<nav class="paginas" aria-label="Páginas">
+  {% if pagina.has_previous %}<a class="btn btn-fantasma btn-sm" href="?{{ filtros_url }}&amp;pagina={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a class="btn btn-fantasma btn-sm" href="?{{ filtros_url }}&amp;pagina={{ pagina.next_page_number }}">Siguiente →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

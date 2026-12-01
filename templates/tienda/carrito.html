@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load tienda_extras %}
+
+{% block titulo %}Carrito · HI-TRAMATIC{% endblock %}
+
+{% block contenido %}
+<section class="sec" style="padding-top: 32px">
+  <svg class="arco" viewBox="0 0 900 900" aria-hidden="true" style="right: -160px; top: 40px; width: 820px; opacity: .45"><path d="M30 760A460 460 0 0 1 820 70" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+  <div class="contenedor capa">
+    <div class="pago-cab">
+      <div>
+        <p class="eyebrow">Tu compra</p>
+        <h1 style="margin-top: 20px">Tu <strong>carrito</strong></h1>
+      </div>
+      <ol class="pasos glass" aria-label="Pasos de la compra">
+        <li class="paso activo"><b>1</b>Carrito</li><li class="paso-linea" aria-hidden="true"></li>
+        <li class="paso"><b>2</b>Pago</li><li class="paso-linea" aria-hidden="true"></li>
+        <li class="paso"><b>3</b>Listo</li>
+      </ol>
+    </div>
+
+    {% if lineas %}
+    <div class="carrito-grid">
+      <ul class="carrito-lista">
+        {% for l in lineas %}{% with p=l.producto %}
+        <li class="glass carrito-item">
+          <a class="producto-foto" href="{{ p.get_absolute_url }}" tabindex="-1" aria-hidden="true">{% include "tienda/_imagen.html" %}</a>
+          <div class="carrito-info">
+            <p class="producto-cat">{{ p.categoria.nombre }}</p>
+            <h2><a href="{{ p.get_absolute_url }}">{{ p.nombre }}</a></h2>
+            <p class="pq">{% if p.referencia %}Ref. {{ p.referencia }} · {% endif %}{{ p.precio|pesos }} c/u</p>
+            <div class="carrito-acciones">
+              <form method="post" action="{% url 'tienda:actualizar' p.pk %}" data-autoenvio>
+                {% csrf_token %}
+                {% include "tienda/_cantidad.html" with id="cant-"|add:p.slug valor=l.cantidad maximo=p.stock etiqueta="Cantidad de "|add:p.nombre %}
+                <button class="btn btn-fantasma btn-sm" type="submit">Actualizar</button>
+              </form>
+              <form method="post" action="{% url 'tienda:quitar' p.pk %}">
+                {% csrf_token %}
+                <button class="circ circ-s" type="submit" aria-label="Quitar {{ p.nombre }} del carrito">{% icono "basura" "i-s" %}</button>
+              </form>
+            </div>
+          </div>
+          <strong class="carrito-subtotal">{{ l.subtotal|pesos }}</strong>
+        </li>
+        {% endwith %}{% endfor %}
+        <li><a class="enlace" href="{% url 'tienda:catalogo' %}">{% icono "flecha-izq" "i-s" %}Seguir comprando</a></li>
+      </ul>
+
+      <aside class="glass resumen">
+        <h2>Resumen</h2>
+        <p class="fila resumen-linea"><span>Subtotal sin IVA</span> <span>{{ subtotal|pesos }}</span></p>
+        <p class="fila resumen-linea"><span>IVA</span> <span>{{ iva|pesos }}</span></p>
+        <p class="fila resumen-linea"><span>Envío a domicilio</span> <span>Se acuerda por WhatsApp</span></p>
+        <p class="fila resumen-total"><span>Total</span> <strong>{{ total|pesos }}</strong></p>
+
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'tienda:comprar' %}" class="resumen-botones">
+          {% csrf_token %}
+          <button class="btn btn-rojo btn-bloque" type="submit" name="modo" value="web">{% icono "candado" %}Pagar{% icono "flecha" "flecha" %}</button>
+          <button class="btn btn-borde btn-bloque" type="submit" name="modo" value="whatsapp">{% icono "whatsapp" %}Comprar por WhatsApp</button>
+        </form>
+        {% else %}
+        <div class="resumen-botones">
+          <a class="btn btn-rojo btn-bloque" href="{% url 'cuentas:login' %}?next={{ request.path|urlencode }}" data-abrir-modal="login">{% icono "candado" %}Pagar{% icono "flecha" "flecha" %}</a>
+          <a class="btn btn-borde btn-bloque" href="{% url 'cuentas:login' %}?next={{ request.path|urlencode }}" data-abrir-modal="login">{% icono "whatsapp" %}Comprar por WhatsApp</a>
+        </div>
+        {% endif %}
+        <ul class="ventajas" style="margin-top: 22px">
+          <li class="pq">{% icono "reloj" "i-s" %}<span><strong>Pagar:</strong> transferencia, con {{ PEDIDO_MINUTOS_PAGO }} minutos para pagar. Te separamos los productos.</span></li>
+          <li class="pq">{% icono "whatsapp" "i-s" %}<span><strong>WhatsApp:</strong> acordamos el pago y la entrega por chat. Separamos los productos {{ PEDIDO_HORAS_WHATSAPP }} horas.</span></li>
+          {% if not user.is_authenticated %}<li class="pq">{% icono "usuario" "i-s" %}<span>Para comprar debes iniciar sesión. ¿No tienes cuenta? <a class="enlace" href="{% url 'cuentas:registro' %}?next={{ request.path|urlencode }}" data-abrir-modal="registro">Regístrate</a>.</span></li>{% endif %}
+        </ul>
+      </aside>
+    </div>
+    {% else %}
+    <div class="glass tienda-vacia" style="margin-top: 40px">
+      <span class="vacio-ico">{% icono "carrito" %}</span>
+      <p class="h4">Tu carrito está vacío</p>
+      <p class="txt">Mira los repuestos que usamos en el taller.</p>
+      <a class="btn btn-rojo" href="{% url 'tienda:catalogo' %}">Ver la tienda{% icono "flecha" "flecha" %}</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block titulo %}Servicios · HI-TRAMATIC{% endblock %}
+
+{% block contenido %}
+<section class="cabecera">
+  <svg class="arco" viewBox="0 0 900 900" aria-hidden="true" style="right: -120px; top: 20px; width: 760px"><path d="M30 700A460 460 0 0 1 800 70" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+  <div class="contenedor capa cabecera-in">
+    <div>
+      <nav class="migas" aria-label="Ruta"><a href="{% url 'core:inicio' %}">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Servicios</span></nav>
+      <p class="eyebrow">Servicios</p>
+      <h1>Todo para la caja <strong>y el cerebro</strong> de tu vehículo</h1>
+      <p class="lead">Trabajamos con todas las marcas. Cada caso se cotiza después del diagnóstico.</p>
+    </div>
+    <nav class="glass indice-servicios" aria-label="Ir a un servicio">
+      {% for s in servicios %}
+      <a href="#{{ s.slug }}" data-indice-enlace="{{ s.slug }}"><span><span class="mini">{{ s.numero }}</span>{{ s.titulo }}</span>{% icono "flecha-abajo" "i-s" %}</a>
+      {% endfor %}
+    </nav>
+  </div>
+  <svg class="curva-roja" viewBox="0 0 1600 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C150 82 300 112 440 140H0Z" fill="#9b0426"/></svg>
+</section>
+
+<section class="sec" style="padding-top: 64px">
+  <div class="contenedor col" style="gap: 32px">
+    {% for s in servicios %}
+    <article id="{{ s.slug }}" class="glass lift servicio-bloque{% if forloop.counter|divisibleby:2 %} invertir{% endif %}" data-reveal>
+      {% foto "servicio-"|add:s.slug|add:".jpg" s.titulo "1200 × 900" %}
+      <div class="servicio-bloque-txt">
+        <span class="servicio-numero" aria-hidden="true">{{ s.numero }}</span>
+        <span class="ico">{% icono s.icono "i-l" %}</span>
+        <h2>{{ s.titulo }}</h2>
+        <p class="lead" style="font-size: 17px">{{ s.resumen }}</p>
+        <ul class="lista-check" style="margin-top: 6px">{% for p in s.puntos %}<li>{{ p }}</li>{% endfor %}</ul>
+        <div class="fila" style="gap: 12px; margin-top: auto; padding-top: 12px">
+          {% if not es_personal %}<a class="btn btn-rojo" href="{% url 'citas:agendar' %}">{% icono "calendario" %}Agendar diagnóstico</a>{% endif %}
+          <a class="btn btn-borde" href="https://wa.me/{{ TALLER.whatsapp }}?text={{ 'Hola HI-TRAMATIC, quiero información sobre: '|add:s.titulo|urlencode }}" target="_blank" rel="noopener">Preguntar por WhatsApp</a>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="sec" style="padding-top: 24px">
+  <div class="contenedor">
+    <div class="cab-sec" data-reveal>
+      <div><p class="eyebrow">Cómo se cobra</p><h2>Sin <strong>sorpresas</strong></h2></div>
+      <p class="txt" style="max-width: 420px">El valor queda claro antes de empezar. Si hay que bajar la caja, la mano de obra depende de la marca del vehículo.</p>
+    </div>
+    <div class="g3" data-reveal-grupo>
+      <div class="glass lift" style="padding: 36px"><span class="circ circ-l c-osc" style="font-weight: 800; font-size: 20px">1</span><h3 style="margin-top: 28px">Diagnóstico</h3><p class="txt" style="margin-top: 10px">Primero se revisa el vehículo con scanner y, con ese resultado, se cotiza el trabajo.</p></div>
+      <div class="glass lift" style="padding: 36px"><span class="circ circ-l c-osc" style="font-weight: 800; font-size: 20px">2</span><h3 style="margin-top: 28px">Mano de obra</h3><p class="txt" style="margin-top: 10px">Si hay que bajar la caja, se cobra la mano de obra. Su valor depende de la marca del vehículo.</p></div>
+      <div class="glass-osc lift" style="padding: 36px"><span class="circ circ-l c-rojo" style="font-weight: 800; font-size: 20px">3</span><h3 style="margin-top: 28px">{{ TALLER.garantia_meses }} meses de garantía</h3><p class="txt" style="margin-top: 10px">Las reparaciones de caja quedan respaldadas por {{ TALLER.garantia_meses }} meses.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top: 24px">
+  <div class="contenedor">
+    <div class="cab-sec" data-reveal><div><p class="eyebrow">Cómo trabajamos</p><h2>Del diagnóstico <strong>a la entrega</strong></h2></div></div>
+    <ol class="proceso" data-reveal-grupo>
+      {% for p in proceso %}
+      <li class="glass lift">
+        <div class="entre"><span class="proceso-num">0{{ p.numero }}</span><span class="ico ico-s">{% icono p.icono %}</span></div>
+        <h3>{{ p.titulo }}</h3>
+        <p class="txt">{{ p.texto }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+{% include "core/_banda.html" with etiqueta="Empieza con un diagnóstico" titulo_ligero="Elige el día y la hora" titulo_fuerte="que te sirvan" texto="Se confirma al instante y te llega el detalle al correo." %}
+{% endblock %}

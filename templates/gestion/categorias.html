@@ -1,0 +1,39 @@
+{% extends "gestion/base.html" %}
+
+{% block titulo_gestion %}Categorías{% endblock %}
+
+{% block gestion %}
+<div class="panel-cab"><div><p class="eyebrow">Gestión</p><h1 style="margin-top: 16px">Categorías <strong>de la tienda</strong></h1></div></div>
+{% include "gestion/_tabs_productos.html" with tab="categorias" %}
+
+<div class="tabla-scroll">
+<table class="tabla">
+  <thead><tr><th class="num">Orden</th><th>Categoría</th><th class="num">Productos</th><th>Estado</th>{% if perms.tienda.change_categoria %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+    {% for c in categorias %}
+    <tr{% if not c.activa %} class="fila-inactiva"{% endif %}>
+      <td class="num">{{ c.orden }}</td>
+      <td><strong>{{ c.nombre }}</strong>{% if c.descripcion %}<small>{{ c.descripcion }}</small>{% endif %}</td>
+      <td class="num"><a class="enlace" href="{% url 'gestion:productos' %}?categoria={{ c.pk }}">{{ c.visibles }} de {{ c.n }}</a></td>
+      <td>{% if c.activa %}<span class="badge badge-confirmada">Visible</span>{% else %}<span class="badge badge-cancelada">Oculta</span>{% endif %}</td>
+      {% if perms.tienda.change_categoria %}<td><a class="enlace" href="{% url 'gestion:categoria_editar' c.pk %}">Editar</a></td>{% endif %}
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="vacio">No hay categorías.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="ayuda">Una categoría oculta esconde de la tienda todos sus productos. Las categorías no se borran, para no dejar productos sin categoría.</p>
+
+{% if form %}
+<section class="bloque">
+  <h2 class="sub">Nueva categoría</h2>
+  <form class="formulario" method="post" novalidate>
+    {% csrf_token %}
+    {% include "partials/form.html" %}
+    <button class="btn btn-rojo" type="submit">Crear categoría</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

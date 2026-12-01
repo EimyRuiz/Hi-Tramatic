@@ -1,0 +1,9 @@
+{
+  "name": "hitramatic",
+  "private": true,
+  "description": "HI-TRAMATIC: sitio del taller en Django",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "node -e \"process.exit(require('child_process').spawnSync(require('fs').existsSync('venv/Scripts/python.exe') ? 'venv/Scripts/python.exe' : 'venv/bin/python', ['manage.py', 'test'], { stdio: 'inherit' }).status)\""
+  }
+}

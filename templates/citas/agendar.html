@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Agendar cita · HI-TRAMATIC{% endblock %}
+
+{% block contenido %}
+<section class="cabecera" style="padding-bottom: 72px">
+  <svg class="arco" viewBox="0 0 900 900" aria-hidden="true" style="right: -160px; top: 0; width: 820px"><path d="M30 760A460 460 0 0 1 820 70" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+  <div class="contenedor capa">
+    <p class="eyebrow">Agendar cita</p>
+    <h1>Agenda <strong>tu cita</strong></h1>
+    <p class="lead">Cuatro pasos y listo. La cita se confirma al instante y te llega el detalle al correo.</p>
+  </div>
+</section>
+
+<section class="sec" style="padding-top: 0">
+  <div class="contenedor agendar-grid">
+    <form method="post" class="form-pasos" id="form-cita" novalidate
+          data-franjas-url="{% url 'citas:franjas' %}"
+          data-hora="{{ form.hora.value|default_if_none:'' }}">
+      {% csrf_token %}
+      {% for e in form.non_field_errors %}<p class="caja-error">{{ e }}</p>{% endfor %}
+
+      <fieldset class="paso-form">
+        <legend><span class="paso-form-num">1</span> ¿Qué necesitas?</legend>
+        <div class="opciones-tarjeta{% if form.tipo.errors %} campo-error{% endif %}">
+          {% for op in form.tipo %}
+          <label class="opcion-tarjeta">
+            {{ op.tag }}
+            <span class="opcion-cuerpo">
+              <strong>{{ op.choice_label }}</strong>
+              <small>{% if op.data.value == "diagnostico" %}Tu caja presenta una falla y hay que encontrar la causa con scanner.{% else %}Chequeo o mantenimiento, sin una falla puntual.{% endif %}</small>
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+        {% for e in form.tipo.errors %}<small class="error">{{ e }}</small>{% endfor %}
+      </fieldset>
+
+      <fieldset class="paso-form">
+        <legend><span class="paso-form-num">2</span> Tu vehículo</legend>
+        {% if vehiculos %}
+        <div class="vehiculos-rapidos" role="group" aria-label="Tus vehículos guardados">
+          <span class="ayuda">Tus vehículos:</span>
+          {% for v in vehiculos %}<button type="button" class="chip-vehiculo" data-vehiculo data-marca="{{ v.marca }}" data-modelo="{{ v.modelo }}" data-anio="{{ v.anio }}">{{ v }}</button>{% endfor %}
+        </div>
+        {% endif %}
+        <div class="form-grid form-grid-3">
+          {% include "tienda/_campo.html" with campo=form.marca %}
+          {% include "tienda/_campo.html" with campo=form.modelo %}
+          {% include "tienda/_campo.html" with campo=form.anio %}
+        </div>
+      </fieldset>
+
+      <fieldset class="paso-form">
+        <legend><span class="paso-form-num">3</span> Día y hora</legend>
+        <div class="form-grid">
+          {% include "tienda/_campo.html" with campo=form.fecha %}
+          <div class="campo campo-hora{% if form.hora.errors %} campo-error{% endif %}">
+            <label for="{{ form.hora.id_for_label }}">{{ form.hora.label }}</label>
+            {{ form.hora }}
+            {% for e in form.hora.errors %}<small class="error">{{ e }}</small>{% endfor %}
+          </div>
+        </div>
+        <div class="horas" data-horas hidden aria-label="Horas disponibles" role="group"></div>
+        <p class="aviso" id="aviso-hora" role="status" aria-live="polite"></p>
+      </fieldset>
+
+      <fieldset class="paso-form">
+        <legend><span class="paso-form-num">4</span> Cuéntanos la falla</legend>
+        {% include "tienda/_campo.html" with campo=form.falla %}
+      </fieldset>
+
+      <button class="btn btn-rojo btn-grande" type="submit" style="align-self: flex-start">{% icono "check" %}Confirmar cita{% icono "flecha" "flecha" %}</button>
+    </form>
+
+    <aside class="agendar-lateral">
+      <div class="glass-osc resumen-cita" data-resumen-cita>
+        <p class="mini">Tu cita</p>
+        <dl>
+          <div><dt>Tipo</dt><dd data-r="tipo">—</dd></div>
+          <div><dt>Vehículo</dt><dd data-r="vehiculo">—</dd></div>
+          <div><dt>Día</dt><dd data-r="fecha">—</dd></div>
+          <div><dt>Hora</dt><dd data-r="hora">—</dd></div>
+        </dl>
+      </div>
+      <div class="glass reglas">
+        <h2>Antes de agendar</h2>
+        <ul class="lista-check">
+          <li>Las citas se agendan a partir de mañana.</li>
+          <li>Duran de 30 minutos a 1 hora, según el caso. Casi siempre son 30.</li>
+          <li>Puedes cancelar o reprogramar hasta {{ CITAS_CFG.HORAS_LIMITE_CAMBIO }} horas antes.</li>
+          <li>El diagnóstico define si el vehículo debe quedarse en el taller.</li>
+        </ul>
+        <dl class="horario">
+          {% for dia, horas in TALLER.horario %}<div><dt>{{ dia }}</dt><dd>{{ horas }}</dd></div>{% endfor %}
+        </dl>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/agendar.js' %}" defer></script>{% endblock %}

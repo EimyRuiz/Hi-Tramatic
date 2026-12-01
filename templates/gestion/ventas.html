@@ -1,0 +1,69 @@
+{% extends "gestion/base.html" %}
+{% load tienda_extras %}
+
+{% block titulo_gestion %}Ventas{% endblock %}
+
+{% block gestion %}
+<div class="panel-cab"><div><p class="eyebrow">Gestión</p><h1 style="margin-top: 16px">Pedidos <strong>y ventas</strong></h1></div></div>
+{% include "gestion/_tabs_pedidos.html" %}
+
+<form class="filtros" method="get">
+  <div class="periodos" role="group" aria-label="Período">
+    {% for valor, nombre in periodos %}{% if valor != "rango" %}
+    <a class="chip{% if periodo == valor %} activo{% endif %}" href="?periodo={{ valor }}"{% if periodo == valor %} aria-current="true"{% endif %}>{{ nombre }}</a>
+    {% endif %}{% endfor %}
+  </div>
+  <input type="hidden" name="periodo" value="rango">
+  <label class="filtro-fecha">Desde <input type="date" name="desde" value="{{ r.desde|date:'Y-m-d' }}"></label>
+  <label class="filtro-fecha">Hasta <input type="date" name="hasta" value="{{ r.hasta|date:'Y-m-d' }}"></label>
+  <button class="btn btn-linea btn-sm" type="submit">Ver</button>
+</form>
+<p class="ayuda">Del {{ r.desde|date:"j \d\e F \d\e Y" }} al {{ r.hasta|date:"j \d\e F \d\e Y" }}. Cuenta los pedidos con pago confirmado en esas fechas que no se cancelaron.</p>
+
+<div class="cifras">
+  <div class="cifra"><span class="cifra-titulo">Total vendido</span><strong>{{ r.total|pesos }}</strong><span class="cifra-nota">IVA incluido</span></div>
+  <div class="cifra"><span class="cifra-titulo">Pedidos</span><strong>{{ r.pedidos }}</strong><span class="cifra-nota">Promedio {{ r.promedio|pesos }}</span></div>
+  <div class="cifra"><span class="cifra-titulo">Base sin IVA</span><strong>{{ r.subtotal|pesos }}</strong><span class="cifra-nota">IVA {{ r.iva|pesos }}</span></div>
+</div>
+
+<div class="bloques">
+  <section class="bloque">
+    <div class="bloque-cab"><h2>Por canal</h2></div>
+    <table class="tabla">
+      <thead><tr><th>Canal</th><th class="num">Pedidos</th><th class="num">Total</th></tr></thead>
+      <tbody>{% for c in r.por_canal %}<tr><td>{{ c.nombre }}</td><td class="num">{{ c.pedidos }}</td><td class="num">{{ c.total|pesos }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+  <section class="bloque">
+    <div class="bloque-cab"><h2>Productos más vendidos</h2></div>
+    <table class="tabla">
+      <thead><tr><th>Producto</th><th class="num">Unidades</th><th class="num">Total</th></tr></thead>
+      <tbody>
+        {% for p in r.productos %}<tr><td>{{ p.nombre }}{% if p.referencia %}<small>{{ p.referencia }}</small>{% endif %}</td><td class="num">{{ p.unidades }}</td><td class="num">{{ p.total|pesos }}</td></tr>
+        {% empty %}<tr><td colspan="3" class="vacio">Sin ventas en este período.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+{% if r.dias %}
+<section class="bloque">
+  <div class="bloque-cab"><h2>Por día</h2></div>
+  <div class="tabla-scroll">
+  <table class="tabla tabla-dias">
+    <thead><tr><th>Día</th><th class="num">Pedidos</th><th class="num">Total</th><th aria-hidden="true"></th></tr></thead>
+    <tbody>
+      {% for d in r.dias %}
+      <tr{% if not d.pedidos %} class="fila-inactiva"{% endif %}>
+        <td>{{ d.fecha|date:"D j M" }}</td>
+        <td class="num">{{ d.pedidos }}</td>
+        <td class="num">{{ d.total|pesos }}</td>
+        <td class="col-barra" aria-hidden="true"><span class="barra" style="width: {{ d.barra }}%"></span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

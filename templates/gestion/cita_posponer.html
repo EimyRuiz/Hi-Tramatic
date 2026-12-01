@@ -1,0 +1,30 @@
+{% extends "gestion/base.html" %}
+{% load static %}
+
+{% block titulo_gestion %}Posponer cita{% endblock %}
+
+{% block gestion %}
+<p class="migas"><a href="{% url 'gestion:cita' cita.pk %}">← Volver a la cita</a></p>
+<div class="panel-cab">
+  <div>
+    <p class="eyebrow">Posponer</p>
+    <h1>{{ cita.cliente.nombre_completo }}</h1>
+  </div>
+</div>
+<p class="lead">Ahora: {{ cita.fecha|date:"l j \d\e F" }} · {{ cita.hora_texto }} · {{ cita.vehiculo }}</p>
+
+<form method="post" class="formulario" id="form-cita" novalidate
+      data-franjas-url="{% url 'gestion:cita_franjas' cita.pk %}"
+      data-hora="{{ form.hora.value|default_if_none:'' }}">
+  {% csrf_token %}
+  {% include "partials/form.html" %}
+  <p class="aviso" id="aviso-hora" role="status" aria-live="polite"></p>
+  <p class="ayuda">La cita quedará como «pospuesta» y le enviaremos un correo al cliente con la nueva fecha.</p>
+  <div class="acciones">
+    <button class="btn btn-rojo" type="submit">Posponer y avisar al cliente</button>
+    <a class="btn btn-fantasma" href="{% url 'gestion:cita' cita.pk %}">Volver</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/agendar.js' %}" defer></script>{% endblock %}

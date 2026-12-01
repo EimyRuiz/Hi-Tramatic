@@ -1,0 +1,57 @@
+{% extends "gestion/base.html" %}
+
+{% block titulo_gestion %}Calendario de citas{% endblock %}
+
+{% block gestion %}
+<div class="gestion">
+    <div class="panel-cab">
+      <div>
+        <p class="eyebrow">Gestión</p>
+        <h1 style="margin-top: 16px">Calendario <strong>de citas</strong></h1>
+      </div>
+      <div class="gestion-acciones">
+        {% if perms.citas.add_cita %}<a class="btn btn-rojo btn-sm" href="{% url 'admin:citas_cita_add' %}">{% icono "mas" "i-s" %}Nueva cita</a>{% endif %}
+        <a class="btn btn-linea btn-sm" href="{% url 'admin:citas_cita_changelist' %}">Todas las citas</a>
+      </div>
+    </div>
+
+    <div class="gestion-grid">
+      <div class="bloque cal-caja">
+        <div class="cal-nav">
+          <a href="?anio={{ anterior.year }}&amp;mes={{ anterior.month }}" aria-label="Mes anterior">{% icono "izq" %}</a>
+          <h2>{{ titulo_mes }}</h2>
+          <a href="?anio={{ siguiente.year }}&amp;mes={{ siguiente.month }}" aria-label="Mes siguiente">{% icono "der" %}</a>
+        </div>
+        <div class="cal">
+          {% for d in dias_cortos %}<div class="cal-cab">{{ d }}</div>{% endfor %}
+          {% for semana in semanas %}{% for dia in semana %}
+          <a class="cal-dia{% if not dia.del_mes %} fuera{% endif %}{% if dia.cerrado %} cerrado{% endif %}{% if dia.hoy %} hoy{% endif %}{% if dia.seleccionado %} sel{% endif %}"
+             href="?anio={{ dia.fecha.year }}&amp;mes={{ dia.fecha.month }}&amp;dia={{ dia.fecha|date:'Y-m-d' }}">
+            <span class="num">{{ dia.fecha.day }}</span>
+            {% if dia.n %}<span class="cuenta">{{ dia.n }}</span>{% endif %}
+          </a>
+          {% endfor %}{% endfor %}
+        </div>
+        <p class="ayuda">El número es la cantidad de citas activas ese día. Capacidad: {{ capacidad }} vehículo{{ capacidad|pluralize }} por franja horaria. Los días grises están cerrados.</p>
+      </div>
+
+      <div>
+        <div class="glass-osc" style="padding: 26px"><p class="mini" style="color: rgba(255,255,255,.7)">Día elegido</p><h2 class="h3" style="margin-top: 8px; text-transform: capitalize">{{ seleccionado|date:"l j \d\e F" }}</h2><p class="txt">{{ citas_dia|length }} cita{{ citas_dia|length|pluralize }}</p></div>
+        {% for c in citas_dia %}
+        <article class="cita">
+          <div class="cita-fecha" aria-hidden="true"><span class="dia">{{ c.hora|time:"H:i" }}</span></div>
+          <div class="cita-info">
+            <h3>{{ c.hora_texto }} · {{ c.cliente.nombre_completo }}</h3>
+            <p>{{ c.get_tipo_display }} · {{ c.vehiculo }} · {{ c.duracion_min }} min</p>
+            <p class="cita-falla">{{ c.falla }}</p>
+            <p class="cita-nota">{% if c.cliente.telefono %}<a href="tel:{{ c.cliente.telefono }}">{{ c.cliente.telefono }}</a> · {% endif %}<a class="enlace" href="{% url 'gestion:cita' c.pk %}">Ver detalle{% if perms.citas.change_cita %}, posponer o confirmar{% endif %}</a></p>
+          </div>
+          <span class="badge badge-{{ c.estado }}">{{ c.get_estado_display }}</span>
+        </article>
+        {% empty %}
+        <p class="vacio">No hay citas este día.</p>
+        {% endfor %}
+      </div>
+    </div>
+</div>
+{% endblock %}

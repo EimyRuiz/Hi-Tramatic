@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block titulo %}Tratamiento de datos personales · HI-TRAMATIC{% endblock %}
+
+{% block contenido %}
+<section class="cabecera">
+  <div class="contenedor capa">
+    <nav class="migas" aria-label="Ruta"><a href="{% url 'core:inicio' %}">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Datos personales</span></nav>
+    <p class="eyebrow">Legal</p>
+    <h1>Tratamiento de <strong>datos personales</strong></h1>
+  </div>
+  <svg class="curva-roja" viewBox="0 0 1600 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C150 82 300 112 440 140H0Z" fill="#9b0426"/></svg>
+</section>
+
+{# BORRADOR: debe revisarlo el contador o un abogado antes de publicar el sitio (Ley 1581 de 2012). #}
+<section class="sec" style="padding-top: 56px">
+  <div class="contenedor estrecho">
+    <div class="glass texto-largo" style="padding: clamp(28px, 4vw, 52px); border-radius: 36px">
+      <h2 style="margin-top: 0">Responsable</h2>
+      <p>{{ TALLER.razon_social }}, {{ TALLER.direccion }}, {{ TALLER.ciudad }}. Contacto: <a class="enlace" href="mailto:{{ TALLER.correo }}">{{ TALLER.correo }}</a>.</p>
+
+      <h2>Datos que recolectamos</h2>
+      <p>Nombre, apellido, correo electrónico, celular, datos de tus vehículos (marca, modelo y año), historial de citas y tus pedidos en la tienda.</p>
+
+      <h2>Para qué los usamos</h2>
+      <ul class="lista-check">
+        <li>Agendar, confirmar y recordarte tus citas.</li>
+        <li>Atender tu vehículo y hacer seguimiento de garantías.</li>
+        <li>Gestionar tus compras y pedidos en la tienda.</li>
+        <li>Comunicarnos contigo sobre tu servicio.</li>
+      </ul>
+
+      <h2>Tus derechos</h2>
+      <p>Puedes conocer, actualizar, rectificar y solicitar la supresión de tus datos, y revocar esta autorización, escribiéndonos al correo indicado.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

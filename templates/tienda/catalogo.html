@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block titulo %}{% if actual %}{{ actual.nombre }} · {% endif %}Tienda · HI-TRAMATIC{% endblock %}
+{% block descripcion %}Repuestos para cajas automáticas: kits de reparación, filtros, cuerpos de válvulas, solenoides, módulos y aceite ATF. Recoge en Laureles, Medellín, o recíbelo en casa.{% endblock %}
+
+{% block contenido %}
+<section class="cabecera">
+  <svg class="arco" viewBox="0 0 900 900" aria-hidden="true" style="right: -80px; top: 10px; width: 720px"><path d="M30 700A460 460 0 0 1 800 70" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M120 820A520 520 0 0 1 880 160" fill="none" stroke="currentColor" stroke-width=".7" opacity=".6"/></svg>
+  <div class="contenedor capa">
+    <nav class="migas" aria-label="Ruta"><a href="{% url 'core:inicio' %}">Inicio</a><span aria-hidden="true">/</span>{% if actual %}<a href="{% url 'tienda:catalogo' %}">Tienda</a><span aria-hidden="true">/</span><span aria-current="page">{{ actual.nombre }}</span>{% else %}<span aria-current="page">Tienda</span>{% endif %}</nav>
+    <div class="entre" style="align-items: flex-end; gap: 32px">
+      <div>
+        <p class="eyebrow">Tienda de repuestos</p>
+        <h1>{% if actual %}{{ actual.nombre }}{% else %}Repuestos <strong>para tu caja</strong> automática{% endif %}</h1>
+        <p class="lead">{% if actual and actual.descripcion %}{{ actual.descripcion }}{% else %}Los mismos repuestos que usamos en el taller. Si no sabes cuál necesita tu vehículo, escríbenos y te asesoramos.{% endif %}</p>
+      </div>
+      <ul class="tienda-ventajas" aria-label="Cómo compras">
+        <li class="chip">{% icono "tienda" "i-s rojo" %}Recoge en el taller, en Laureles</li>
+        <li class="chip">{% icono "camion" "i-s rojo" %}Envío a domicilio</li>
+        <li class="chip">{% icono "whatsapp" "i-s rojo" %}Asesoría por WhatsApp</li>
+      </ul>
+    </div>
+    <form class="glass tienda-buscar" method="get" action="{% url 'tienda:catalogo' %}" role="search">
+      {% if actual %}<input type="hidden" name="categoria" value="{{ actual.slug }}">{% endif %}
+      {% icono "lupa" %}
+      <label class="sr" for="buscar">Buscar repuestos</label>
+      <input id="buscar" type="search" name="q" value="{{ q }}" placeholder="Busca por nombre, referencia, caja o vehículo (ej.: 6T40, Cruze)">
+      <button class="btn btn-rojo" type="submit">Buscar</button>
+    </form>
+  </div>
+  <svg class="curva-roja" viewBox="0 0 1600 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C150 82 300 112 440 140H0Z" fill="#9b0426"/></svg>
+</section>
+
+<section class="sec" style="padding-top: 56px">
+  <div class="contenedor tienda-grid">
+    <aside class="tienda-filtros" aria-label="Categorías">
+      <nav class="glass">
+        <p class="mini">Categorías</p>
+        <a href="{% url 'tienda:catalogo' %}{% if q %}?q={{ q|urlencode }}{% endif %}"{% if not actual %} class="activo" aria-current="page"{% endif %}>Todo {% icono "der" "i-s" %}</a>
+        {% for c in categorias %}
+        <a href="{% url 'tienda:catalogo' %}?categoria={{ c.slug }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}"{% if actual == c %} class="activo" aria-current="page"{% endif %}>{{ c.nombre }} <span>{{ c.n }}</span></a>
+        {% endfor %}
+      </nav>
+      <div class="glass-osc tienda-ayuda">
+        <span class="ico ico-claro">{% icono "whatsapp" "i-l" %}</span>
+        <p class="h4" style="color: #fff; margin-top: 18px">¿No sabes cuál necesitas?</p>
+        <p class="txt" style="margin-top: 6px">Dinos la marca, el modelo y el año de tu vehículo y te decimos qué repuesto le sirve.</p>
+        <a class="btn btn-blanco btn-sm" style="margin-top: 18px" href="https://wa.me/{{ TALLER.whatsapp }}?text={{ 'Hola HI-TRAMATIC, necesito asesoría con un repuesto'|urlencode }}" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+      </div>
+    </aside>
+
+    <div class="tienda-resultados">
+      <div class="entre tienda-resultado">
+        <p class="txt"><strong style="color: #171417">{{ pagina.paginator.count }} producto{{ pagina.paginator.count|pluralize }}</strong>{% if q %} para «{{ q }}» · <a class="enlace" href="{% url 'tienda:catalogo' %}{% if actual %}?categoria={{ actual.slug }}{% endif %}">Quitar búsqueda</a>{% elif actual %} en {{ actual.nombre }}{% else %} · todas las categorías{% endif %}</p>
+      </div>
+
+      {% if pagina.object_list %}
+      <div class="productos" data-reveal-grupo>
+        {% for p in pagina.object_list %}{% include "tienda/_tarjeta.html" %}{% endfor %}
+      </div>
+      {% if pagina.has_other_pages %}
+      <nav class="paginas" aria-label="Páginas">
+        {% if pagina.has_previous %}<a class="circ" href="?{% if actual %}categoria={{ actual.slug }}&amp;{% endif %}{% if q %}q={{ q|urlencode }}&amp;{% endif %}pagina={{ pagina.previous_page_number }}" aria-label="Página anterior">{% icono "izq" %}</a>{% endif %}
+        <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+        {% if pagina.has_next %}<a class="circ c-osc" href="?{% if actual %}categoria={{ actual.slug }}&amp;{% endif %}{% if q %}q={{ q|urlencode }}&amp;{% endif %}pagina={{ pagina.next_page_number }}" aria-label="Página siguiente">{% icono "der" %}</a>{% endif %}
+      </nav>
+      {% endif %}
+      {% else %}
+      <div class="glass tienda-vacia">
+        <span class="vacio-ico">{% icono "lupa" %}</span>
+        <p class="h4">{% if q %}Sin resultados para «{{ q }}»{% else %}Todavía no hay productos en esta categoría{% endif %}</p>
+        <p class="txt">Prueba con otra referencia o escríbenos y lo buscamos.</p>
+        <a class="btn btn-rojo" href="https://wa.me/{{ TALLER.whatsapp }}?text={{ 'Hola HI-TRAMATIC, busco un repuesto: '|add:q|urlencode }}" target="_blank" rel="noopener">{% icono "whatsapp" %}Pregúntanos por WhatsApp</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

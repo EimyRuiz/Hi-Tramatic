@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load tienda_extras %}
+
+{% block titulo %}{{ producto.nombre }} · Tienda HI-TRAMATIC{% endblock %}
+{% block descripcion %}{{ producto.descripcion|default:producto.nombre|truncatechars:155 }}{% endblock %}
+
+{% block contenido %}
+<section class="sec" style="padding-top: 32px">
+  <svg class="arco" viewBox="0 0 900 900" aria-hidden="true" style="left: 38%; top: 0; width: 900px; opacity: .45"><path d="M30 760A460 460 0 0 1 820 70" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+  <div class="contenedor capa">
+    <nav class="migas" aria-label="Ruta">
+      <a href="{% url 'tienda:catalogo' %}">Tienda</a><span aria-hidden="true">/</span>
+      <a href="{{ producto.categoria.get_absolute_url }}">{{ producto.categoria.nombre }}</a><span aria-hidden="true">/</span>
+      <span aria-current="page">{{ producto.nombre }}</span>
+    </nav>
+
+    <div class="producto-grid">
+      <div>
+        <div class="producto-foto producto-foto-grande" data-foto-grande>{% include "tienda/_imagen.html" with p=producto %}</div>
+        {% if fotos %}
+        <div class="miniaturas" aria-label="Más fotos">
+          {% if producto.imagen %}<button type="button" class="activa" data-foto="{{ producto.imagen.url }}" aria-label="Foto 1"><img src="{{ producto.imagen.url }}" alt=""></button>{% endif %}
+          {% for f in fotos %}<button type="button" data-foto="{{ f.imagen.url }}" aria-label="Foto {{ forloop.counter|add:1 }}"><img src="{{ f.imagen.url }}" alt="" loading="lazy"></button>{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="glass producto-info">
+        <p class="mini rojo">{{ producto.categoria.nombre }}{% if producto.marca %} · {{ producto.marca }}{% endif %}</p>
+        <h1 class="producto-titulo">{{ producto.nombre }}</h1>
+        {% if producto.compatibilidad %}
+        <div class="compat-caja"><span class="ico ico-s">{% icono "auto" %}</span><div><p class="mini">Compatible con</p><strong>{{ producto.compatibilidad }}</strong></div></div>
+        {% endif %}
+        <div class="fila" style="gap: 14px; align-items: baseline">
+          {% if producto.precio is not None %}<p class="precio precio-grande">{{ producto.precio|pesos }}</p>{% else %}<p class="precio precio-grande precio-consultar">Precio a consultar</p>{% endif %}
+          <span class="estado {% if producto.stock > 5 %}e-neutro{% elif producto.stock > 0 %}e-proceso{% else %}e-listo{% endif %}">{% if producto.stock > 5 %}En existencia{% elif producto.stock > 0 %}Últimas {{ producto.stock }} unidad{{ producto.stock|pluralize:"es" }}{% else %}Agotado{% endif %}</span>
+        </div>
+
+        {% if es_personal %}
+        <p class="mensaje">Estás con una cuenta del personal: las compras son para los clientes.{% if perms.tienda.view_producto %} <a class="enlace" href="{% url 'gestion:producto' producto.pk %}">Ver este producto en el panel</a>.{% endif %}</p>
+        {% elif producto.se_vende_en_linea %}
+        <form class="comprar" method="post" action="{% url 'tienda:agregar' producto.pk %}" data-agregar>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <span class="comprar-etiqueta" aria-hidden="true">Cantidad</span>
+          {% include "tienda/_cantidad.html" with id="cantidad" valor=1 maximo=producto.stock etiqueta="Cantidad" %}
+          <button class="btn btn-rojo btn-lg" type="submit">{% icono "carrito" %}Agregar al carrito</button>
+          <a class="circ circ-l" href="https://wa.me/{{ TALLER.whatsapp }}?text={{ 'Hola HI-TRAMATIC, tengo una pregunta sobre: '|add:producto.nombre|urlencode }}" target="_blank" rel="noopener" aria-label="Preguntar por WhatsApp">{% icono "whatsapp" %}</a>
+        </form>
+        {% if en_carrito %}<p class="ayuda">Ya tienes {{ en_carrito }} en el <a href="{% url 'tienda:carrito' %}">carrito</a>.</p>{% endif %}
+        {% else %}
+        <a class="btn btn-borde btn-lg" href="https://wa.me/{{ TALLER.whatsapp }}?text={{ 'Hola HI-TRAMATIC, quiero cotizar: '|add:producto.nombre|urlencode }}" target="_blank" rel="noopener">{% icono "whatsapp" %}Cotízalo por WhatsApp</a>
+        {% endif %}
+
+        <ul class="ventajas">
+          <li>{% icono "tienda" %}<span><strong>Recoge en el taller</strong> · {{ TALLER.direccion }}</span></li>
+          <li>{% icono "camion" %}<span><strong>Envío a domicilio</strong> · el valor se acuerda por WhatsApp</span></li>
+          <li>{% icono "reloj" %}<span><strong>Pago por transferencia</strong> · tienes {{ PEDIDO_MINUTOS_PAGO }} minutos para pagar</span></li>
+        </ul>
+        <p class="pq">¿No estás seguro de que sea para tu vehículo? <a class="enlace" href="https://wa.me/{{ TALLER.whatsapp }}?text={{ 'Hola HI-TRAMATIC, tengo una pregunta sobre: '|add:producto.nombre|urlencode }}" target="_blank" rel="noopener">{% if producto.se_vende_en_linea %}Pregúntanos{% else %}Cotízalo{% endif %} por WhatsApp</a></p>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px; margin-top: 32px">
+      <div class="glass" style="padding: 40px">
+        <p class="eyebrow">Ficha técnica</p>
+        <dl class="ficha" style="margin-top: 20px">
+          {% if producto.referencia %}<div><dt>Referencia</dt><dd>{{ producto.referencia }}</dd></div>{% endif %}
+          {% if producto.marca %}<div><dt>Marca</dt><dd>{{ producto.marca }}</dd></div>{% endif %}
+          <div><dt>Categoría</dt><dd>{{ producto.categoria.nombre }}</dd></div>
+          <div><dt>Disponibilidad</dt><dd>{% if producto.stock > 5 %}En existencia{% elif producto.stock > 0 %}Últimas {{ producto.stock }} unidad{{ producto.stock|pluralize:"es" }}{% else %}Agotado{% endif %}</dd></div>
+        </dl>
+        {% if producto.descripcion %}<p class="mini" style="margin-top: 28px">Descripción</p><div class="texto-largo" style="margin-top: 10px">{{ producto.descripcion|linebreaks }}</div>{% endif %}
+      </div>
+      {% if compatibles %}
+      <div class="glass" style="padding: 40px">
+        <p class="eyebrow">Vehículos compatibles</p>
+        <div class="tabla-scroll" style="margin-top: 20px">
+          <table class="tabla tabla-compat">
+            <thead><tr><th>Marca</th><th>Modelo</th><th>Años</th><th>Caja</th></tr></thead>
+            <tbody>{% for c in compatibles %}<tr><td>{{ c.marca }}</td><td>{{ c.modelo|default:"Todos" }}</td><td>{{ c.anios|default:"—" }}</td><td>{{ c.caja|default:"—" }}</td></tr>{% endfor %}</tbody>
+          </table>
+        </div>
+      </div>
+      {% elif not es_personal %}
+      <a class="glass-osc lift" href="{% url 'citas:agendar' %}" style="padding: 40px; display: flex; flex-direction: column; gap: 14px">
+        <span class="ico ico-claro">{% icono "llave" "i-l" %}</span>
+        <p class="h3" style="color: #fff; margin-top: 8px">¿Te lo instalamos?</p>
+        <p class="txt">Agenda una cita y lo instalamos en el taller, con diagnóstico previo.</p>
+        <span class="btn btn-blanco" style="align-self: flex-start; margin-top: auto">Agendar cita{% icono "flecha" "flecha" %}</span>
+      </a>
+      {% endif %}
+    </div>
+
+    {% if relacionados %}
+    <div class="cab-sec" style="margin-top: 96px; margin-bottom: 32px">
+      <div><p class="eyebrow">También en {{ producto.categoria.nombre }}</p><h2>Más repuestos <strong>para tu caja</strong></h2></div>
+    </div>
+    <div class="productos" data-reveal-grupo>{% for p in relacionados %}{% include "tienda/_tarjeta.html" %}{% endfor %}</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

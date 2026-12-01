@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block titulo %}Sin permiso · HI-TRAMATIC{% endblock %}
+
+{% block contenido %}
+<section class="sec" style="padding-top: 40px">
+  <div class="contenedor estrecho">
+    <div class="glass-osc" style="padding: clamp(32px, 5vw, 64px); border-radius: 40px; position: relative; overflow: hidden">
+      <span class="ico ico-claro" style="width: 72px; height: 72px; border-radius: 22px">{% icono "candado" "i-xl" %}</span>
+      <p class="num" style="font-size: clamp(110px, 16vw, 170px); font-weight: 200; color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.6); margin-top: 20px">403</p>
+      <h1 style="color: #fff; margin-top: 10px">No tienes permiso <strong style="color: #ff8aa2">para entrar aquí</strong></h1>
+      <p class="txt" style="margin-top: 14px; max-width: 42ch; font-size: 16px">Esta parte es solo para el personal del taller. Si crees que es un error, habla con la administradora.</p>
+      <div class="acciones">
+        <a class="btn btn-blanco" href="{% url 'cuentas:panel' %}">Ir a mi cuenta</a>
+        <a class="btn btn-borde-blanco" href="{% url 'core:inicio' %}">Volver al inicio</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

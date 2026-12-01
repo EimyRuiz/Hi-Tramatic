@@ -1,0 +1,11 @@
+{# Línea de avance del pedido. No se muestra si está cancelado. #}
+{% if pedido.estado != pedido.Estado.CANCELADO %}
+{% with e=pedido.estado domicilio=pedido.entrega|stringformat:"s" %}
+<ol class="progreso" aria-label="Avance del pedido">
+  <li class="{% if e != 'pendiente' %}hecho{% else %}actual{% endif %}">{% if pedido.pago_en_revision %}Pago en revisión{% elif e == 'pendiente' %}Pendiente de pago{% else %}Pagado{% endif %}</li>
+  <li class="{% if e == 'preparando' %}actual{% elif e == 'listo' or e == 'enviado' or e == 'entregado' %}hecho{% endif %}">En preparación</li>
+  <li class="{% if e == 'listo' or e == 'enviado' %}actual{% elif e == 'entregado' %}hecho{% endif %}">{% if domicilio == 'domicilio' %}Enviado{% else %}Listo para recoger{% endif %}</li>
+  <li class="{% if e == 'entregado' %}hecho{% endif %}">Entregado</li>
+</ol>
+{% endwith %}
+{% endif %}

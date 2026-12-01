@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block titulo %}{% block titulo_gestion %}Gestión{% endblock %} · HI-TRAMATIC{% endblock %}
+{% block bodyclass %}en-gestion{% endblock %}
+
+{# El panel no lleva el menú ni el pie del sitio: se vuelve al sitio con «Volver a la tienda». #}
+{% block cabecera %}{% endblock %}
+{% block pie %}{% endblock %}
+{% block mensajes %}{% endblock %}
+
+{% block contenido %}
+<div class="gestion-app">
+  {# En celular y tableta: barra superior con el botón del menú #}
+  <div class="gestion-barra">
+    <a class="gestion-logo" href="{% url 'gestion:inicio' %}" aria-label="Resumen del panel">HI</a>
+    <p class="h4">Panel de gestión</p>
+    <button class="circ" type="button" aria-controls="gestion-menu" aria-expanded="false" data-gestion-toggle>{% icono "menu" %}<span class="sr">Abrir el menú</span></button>
+  </div>
+
+  <aside class="gestion-menu" id="gestion-menu" aria-label="Panel de gestión">
+    <div class="glass gestion-lateral">
+      <a class="gestion-logo" href="{% url 'gestion:inicio' %}" aria-label="HI-TRAMATIC, resumen">HI</a>
+      <span class="sep-h" aria-hidden="true"></span>
+      <nav class="gestion-nav">
+        {% for item in menu_gestion %}
+        <a href="{{ item.url }}"{% if seccion == item.clave %} class="activo" aria-current="page"{% endif %}>
+          {% if item.clave == "resumen" %}{% icono "cuadros" %}{% elif item.clave == "citas" %}{% icono "calendario" %}{% elif item.clave == "productos" %}{% icono "caja" %}{% elif item.clave == "pedidos" %}{% icono "recibo" %}{% elif item.clave == "usuarios" %}{% icono "usuarios" %}{% else %}{% icono "der" %}{% endif %}
+          <span class="g-tip">{{ item.titulo }}</span>
+        </a>
+        {% endfor %}
+      </nav>
+      <div class="gestion-pie-menu">
+        <span class="sep-h" aria-hidden="true"></span>
+        <nav class="gestion-nav" aria-label="Salir del panel">
+          <a href="{% url 'tienda:catalogo' %}">{% icono "tienda" %}<span class="g-tip">Volver a la tienda</span></a>
+        </nav>
+        <form method="post" action="{% url 'cuentas:logout' %}">
+          {% csrf_token %}<button class="g-boton" type="submit">{% icono "salir" %}<span class="g-tip">Cerrar sesión</span></button>
+        </form>
+      </div>
+    </div>
+  </aside>
+  <div class="gestion-velo" data-gestion-cerrar hidden></div>
+
+  <div class="gestion-contenido">
+    <div class="gestion-main">
+      <div class="gestion-top">
+        <div class="fila" style="gap: 10px">
+          <span class="glass gestion-quien"><span class="circ c-osc" aria-hidden="true">{% icono "usuario" "i-s" %}</span><span>{{ user.first_name|default:user.email }} <span class="rol">· {{ rol_actual }}</span></span></span>
+          {% if rol_actual == "Supervisor" %}<span class="solo-lectura">{% icono "candado" "i-s" %}Solo lectura: puedes ver, pero no cambiar nada.</span>{% endif %}
+        </div>
+        <a class="btn btn-borde btn-sm" href="{% url 'core:inicio' %}">Ver el sitio{% icono "flecha-diag" "i-s" %}</a>
+      </div>
+      {% if messages %}
+      <div class="mensajes" role="status">
+        {% for m in messages %}<p class="mensaje mensaje-{{ m.tags }}">{{ m }}</p>{% endfor %}
+      </div>
+      {% endif %}
+      {% block gestion %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

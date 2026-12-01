@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block titulo %}Ingresar · HI-TRAMATIC{% endblock %}
+
+{% block contenido %}
+<section class="auth">
+  <svg class="arco" viewBox="0 0 900 900" aria-hidden="true" style="left: 50%; top: 0; width: 1100px; margin-left: -550px; opacity: .4"><path d="M40 760A460 460 0 0 1 860 120" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+  <div class="contenedor capa">
+    <div class="glass auth-caja">
+      <p class="marca" style="font-size: 22px; margin-bottom: 22px"><span class="rojo">HI</span>-TRAMATIC</p>
+      <h1>Ingresar</h1>
+      <p class="lead">Accede para agendar citas y ver tu historial.</p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "partials/form.html" %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn btn-rojo btn-bloque" type="submit">Ingresar</button>
+      </form>
+      <p class="auth-pie"><a href="{% url 'cuentas:password_reset' %}">¿Olvidaste tu contraseña?</a></p>
+      <p class="auth-pie">¿Aún no tienes cuenta? <a href="{% url 'cuentas:registro' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Regístrate</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

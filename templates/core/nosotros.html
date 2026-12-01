@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block titulo %}Nosotros · HI-TRAMATIC{% endblock %}
+
+{% block contenido %}
+<section class="cabecera" style="padding-bottom: 120px">
+  <div class="hero-foto" style="width: 58%">{% foto "familia.jpg" "la familia en el taller" "1800 × 1200" %}</div>
+  <div class="contenedor capa">
+    <nav class="migas" aria-label="Ruta"><a href="{% url 'core:inicio' %}">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Nosotros</span></nav>
+    <p class="eyebrow" style="margin-top: 14px">Nosotros</p>
+    <h1 class="display" style="font-size: clamp(42px, 5vw, 74px); max-width: 13ch">Una empresa familiar con <strong>más de {{ TALLER.anios_experiencia }} años</strong> de oficio</h1>
+    <p class="lead" style="max-width: 42ch">Un taller pequeño a propósito: cada vehículo lo atiende directamente quien más sabe de cajas automáticas.</p>
+    <div class="glass" style="margin-top: 40px; padding: 26px 36px; border-radius: 36px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; max-width: 900px" data-reveal-grupo>
+      <div class="dato"><span class="ico">{% icono "medalla" "i-l" %}</span><div><p class="num" style="font-size: 40px"><span data-count="{{ TALLER.anios_experiencia }}">{{ TALLER.anios_experiencia }}</span>+</p><p class="pq">años de experiencia</p></div></div>
+      <div class="dato"><span class="ico">{% icono "escudo" "i-l" %}</span><div><p class="num" style="font-size: 40px"><span data-count="{{ TALLER.garantia_meses }}">{{ TALLER.garantia_meses }}</span> m</p><p class="pq">de garantía en cajas</p></div></div>
+      <div class="dato"><span class="ico">{% icono "estrella" "i-l" %}</span><div><p class="num" style="font-size: 40px"><span data-count="{{ TALLER.resenas.puntaje }}" data-dec="1">{{ TALLER.resenas.puntaje }}</span></p><p class="pq">en Google · {{ TALLER.resenas.cantidad }} reseñas</p></div></div>
+    </div>
+  </div>
+  <svg class="curva-roja" viewBox="0 0 1600 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C150 82 300 112 440 140H0Z" fill="#9b0426"/></svg>
+</section>
+
+{# Texto basado en lo que contó la familia. Revisar y ajustar antes de publicar. #}
+<section class="sec">
+  <div class="contenedor tecnologia" style="align-items: start">
+    <div class="col" style="gap: 22px" data-reveal>
+      <p class="eyebrow">Nuestra historia</p>
+      <h2>De Bogotá <strong>a Medellín</strong></h2>
+      <p class="lead" style="font-size: 17px">HI-TRAMATIC es un taller familiar. Llegamos de Bogotá a Medellín hace diez años y, hace tres, decidimos trabajar por cuenta propia para atender cada vehículo como se merece.</p>
+      <p class="lead" style="font-size: 17px">Al frente está un técnico mecánico con más de {{ TALLER.anios_experiencia }} años de experiencia, muy conocido en el gremio. Participa con frecuencia en capacitaciones para estar al día con las actualizaciones del mundo automotriz.</p>
+      {% foto "tecnico.jpg" "el técnico trabajando en una caja" "1200 × 800" "foto-media" %}
+    </div>
+    <ol class="linea-tiempo" data-reveal-grupo>
+      <li class="glass lift"><span class="punto" aria-hidden="true"></span><div><p class="lt-cuando">Más de {{ TALLER.anios_experiencia }} años</p><h3 style="margin-top: 6px">El oficio</h3><p class="txt" style="margin-top: 6px">Años de trabajo directo sobre cajas automáticas de todo tipo.</p></div></li>
+      <li class="glass lift"><span class="punto" aria-hidden="true"></span><div><p class="lt-cuando">Hace 10 años</p><h3 style="margin-top: 6px">Llegada a Medellín</h3><p class="txt" style="margin-top: 6px">La familia se traslada desde Bogotá y sigue en el gremio.</p></div></li>
+      <li class="glass lift"><span class="punto" aria-hidden="true"></span><div><p class="lt-cuando">Hace 3 años</p><h3 style="margin-top: 6px">Taller propio</h3><p class="txt" style="margin-top: 6px">Nace HI-TRAMATIC para trabajar por cuenta propia, con atención directa.</p></div></li>
+      <li class="glass lift lt-hoy"><span class="punto" aria-hidden="true"></span><div><p class="lt-cuando">Hoy</p><h3 style="margin-top: 6px">Laureles, Medellín</h3><p class="txt" style="margin-top: 6px">Reparación, repuestos, diagnóstico con scanner y programación de módulos. Todas las marcas.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" style="padding-top: 24px">
+  <div class="contenedor">
+    <div class="cab-sec" data-reveal><div><p class="eyebrow">Lo que nos define</p><h2>Por qué confiar <strong>tu caja</strong> en nosotros</h2></div></div>
+    <div class="g3" data-reveal-grupo>
+      <div class="glass lift" style="padding: 36px"><span class="ico">{% icono "llave" "i-l" %}</span><h3 style="margin-top: 26px">Experiencia real</h3><p class="txt" style="margin-top: 10px">Décadas de trabajo directo sobre cajas automáticas de todo tipo.</p></div>
+      <div class="glass lift" style="padding: 36px"><span class="ico">{% icono "birrete" "i-l" %}</span><h3 style="margin-top: 26px">Actualización constante</h3><p class="txt" style="margin-top: 10px">Capacitaciones periódicas para trabajar con la tecnología más reciente.</p></div>
+      <div class="glass lift" style="padding: 36px"><span class="ico">{% icono "escudo" "i-l" %}</span><h3 style="margin-top: 26px">Garantía</h3><p class="txt" style="margin-top: 10px">{{ TALLER.garantia_meses }} meses de garantía en la reparación de cajas.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top: 24px" id="video">
+  <div class="contenedor" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px">
+    <div class="glass-osc video-grande span2" data-reveal>
+      <div class="ph ph-osc">
+        <span class="circ circ-l c-rojo" aria-hidden="true">{% icono "play" "i-l" %}</span>
+        <span class="ph-et">Video · un día en el taller · pega aquí el enlace de YouTube o Instagram</span>
+      </div>
+      <div class="col" style="padding: 28px 24px; gap: 14px; justify-content: center">
+        <p class="eyebrow claro">Video</p>
+        <h2 style="color: #fff; font-size: 38px">Conoce <strong style="color: #fff">nuestro trabajo</strong></h2>
+        <p class="txt">Del diagnóstico con scanner a la entrega del vehículo.</p>
+      </div>
+    </div>
+    <div class="col" style="gap: 24px" data-reveal>
+      {% foto "fachada.jpg" "fachada del taller" "1200 × 800" "foto-media" %}
+      {% foto "equipos.jpg" "equipos de diagnóstico" "1200 × 800" "foto-media" %}
+    </div>
+  </div>
+</section>
+
+{% url 'core:contacto' as url_contacto %}
+{% include "core/_banda.html" with etiqueta="Conoce el taller" titulo_ligero="Estamos en" titulo_fuerte=TALLER.direccion texto="Lunes a viernes de 7:00 a. m. a 6:00 p. m. y sábados hasta la 1:00 p. m." boton="Cómo llegar" url=url_contacto %}
+{% endblock %}

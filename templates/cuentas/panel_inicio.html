@@ -1,0 +1,30 @@
+{% extends "cuentas/panel_base.html" %}
+
+{% block panel %}
+<div class="panel-cab">
+  <div><p class="eyebrow">Mi cuenta</p><h1 style="margin-top: 16px">Mis <strong>citas</strong></h1></div>
+  <div class="fila" style="gap: 12px">
+    <a class="btn btn-borde" href="{% url 'tienda:catalogo' %}">Ir a la tienda</a>
+    <a class="btn btn-rojo" href="{% url 'citas:agendar' %}">{% icono "calendario" %}Agendar cita</a>
+  </div>
+</div>
+
+<h2 class="sub">Próximas</h2>
+{% for cita in proximas %}
+  {% include "cuentas/_cita.html" with acciones=True %}
+{% empty %}
+  <div class="glass tienda-vacia">
+    <span class="vacio-ico">{% icono "calendario" %}</span>
+    <p class="h4">No tienes citas próximas</p>
+    <p class="txt">Agenda un diagnóstico; se confirma al instante.</p>
+    <a class="btn btn-rojo" href="{% url 'citas:agendar' %}">Agendar cita</a>
+  </div>
+{% endfor %}
+
+{% if historial %}
+<h2 class="sub">Historial</h2>
+{% for cita in historial %}
+  {% include "cuentas/_cita.html" %}
+{% endfor %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block titulo %}Crear cuenta · HI-TRAMATIC{% endblock %}
+
+{% block contenido %}
+<section class="auth">
+  <svg class="arco" viewBox="0 0 900 900" aria-hidden="true" style="left: 50%; top: 0; width: 1100px; margin-left: -550px; opacity: .4"><path d="M40 760A460 460 0 0 1 860 120" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+  <div class="contenedor capa">
+    <div class="glass auth-caja auth-ancha">
+      <p class="marca" style="font-size: 22px; margin-bottom: 22px"><span class="rojo">HI</span>-TRAMATIC</p>
+      <h1>Crear cuenta</h1>
+      <p class="lead">Con tu cuenta agendas citas, ves tu historial y, muy pronto, tus pedidos de la tienda.</p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "partials/form.html" %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <p class="ayuda">Consulta la <a href="{% url 'core:privacidad' %}" target="_blank" rel="noopener">política de tratamiento de datos personales</a>.</p>
+        <button class="btn btn-rojo btn-bloque" type="submit">Crear cuenta</button>
+      </form>
+      <p class="auth-pie">¿Ya tienes cuenta? <a href="{% url 'cuentas:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Ingresa</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

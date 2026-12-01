@@ -1,0 +1,37 @@
+{# Modal de ingreso y registro. Sin JavaScript, los enlaces «Ingresar» y «Registrarse» llevan a las páginas normales. #}
+<dialog class="modal" id="modal-cuentas" aria-labelledby="modal-titulo">
+  <div class="modal-caja">
+    <button class="modal-cerrar" type="button" data-cerrar-modal aria-label="Cerrar">{% icono "cerrar" "i-s" %}</button>
+    <p class="marca modal-marca"><span class="rojo">HI</span>-TRAMATIC</p>
+    <h2 class="sr" id="modal-titulo">Tu cuenta</h2>
+
+    <div class="modal-tabs" role="tablist">
+      <button type="button" role="tab" id="tab-login" data-tab="login" aria-controls="panel-login" aria-selected="true">Ingresar</button>
+      <button type="button" role="tab" id="tab-registro" data-tab="registro" aria-controls="panel-registro" aria-selected="false" tabindex="-1">Registrarse</button>
+    </div>
+
+    <section class="modal-panel" id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+      <p class="modal-lead">Accede para agendar citas y ver tu historial.</p>
+      <form method="post" action="{% url 'cuentas:login' %}" data-form-modal novalidate>
+        {% csrf_token %}
+        <div data-campos>{% include "partials/form.html" with form=modal_login_form %}</div>
+        <input type="hidden" name="next" value="{{ modal_siguiente|default:request.get_full_path }}">
+        <button class="btn btn-rojo btn-lg btn-bloque" type="submit">Ingresar</button>
+      </form>
+      <p class="auth-pie"><a href="{% url 'cuentas:password_reset' %}">¿Olvidaste tu contraseña?</a></p>
+      <p class="auth-pie">¿Aún no tienes cuenta? <button type="button" class="enlace-tab" data-tab="registro">Regístrate</button></p>
+    </section>
+
+    <section class="modal-panel" id="panel-registro" role="tabpanel" aria-labelledby="tab-registro" hidden>
+      <p class="modal-lead">Con tu cuenta agendas citas y ves tu historial.</p>
+      <form method="post" action="{% url 'cuentas:registro' %}" data-form-modal novalidate>
+        {% csrf_token %}
+        <div class="modal-grid" data-campos>{% include "partials/form.html" with form=modal_registro_form %}</div>
+        <input type="hidden" name="next" value="{{ modal_siguiente|default:request.get_full_path }}">
+        <p class="ayuda">Consulta la <a href="{% url 'core:privacidad' %}" target="_blank" rel="noopener">política de tratamiento de datos personales</a>.</p>
+        <button class="btn btn-rojo btn-lg btn-bloque" type="submit">Crear cuenta</button>
+      </form>
+      <p class="auth-pie">¿Ya tienes cuenta? <button type="button" class="enlace-tab" data-tab="login">Ingresa</button></p>
+    </section>
+  </div>
+</dialog>
