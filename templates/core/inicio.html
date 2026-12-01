@@ -6,11 +6,6 @@
 {# 1. Portada #}
 <section class="hero" id="portada">
   <div class="hero-foto" data-parallax>{% foto "portada.jpg" "caja automática sobre el banco, taller desenfocado detrás" "1800 × 1200" %}</div>
-  <svg class="arco hero-arco" viewBox="0 0 900 900" aria-hidden="true">
-    <path d="M20 640A440 440 0 0 1 720 60" fill="none" stroke="currentColor" stroke-width="1.2"/>
-    <path d="M90 760A520 520 0 0 1 880 120" fill="none" stroke="currentColor" stroke-width=".7" opacity=".6"/>
-  </svg>
-
   <aside class="lateral-portada" aria-label="Accesos rápidos">
     <nav class="lateral glass">
       <a class="activo" href="#portada" aria-label="Inicio">{% icono "inicio" %}</a>
@@ -49,7 +44,7 @@
       <div class="hero-dato">{% icono "medalla" %}<p><strong>Más de {{ TALLER.anios_experiencia }} años</strong><span>de experiencia</span></p></div>
       <div class="hero-dato">{% icono "auto" %}<p><strong>Todas las marcas</strong><span>y todo tipo de caja</span></p></div>
       <div class="hero-dato">{% icono "escudo" %}<p><strong>Garantía de {{ TALLER.garantia_meses }} meses</strong><span>en reparación de cajas</span></p></div>
-      <a class="glass-osc lift video-tarjeta" href="{% url 'core:nosotros' %}#video">
+      <a class="glass-osc video-tarjeta" href="{% url 'core:nosotros' %}#video">
         <span class="video-mini">{% foto "video-miniatura.jpg" "miniatura del video" "" "ph-osc ph-mini" %}<span class="circ c-vidrio-osc" aria-hidden="true">{% icono "play" %}</span></span>
         <span class="video-tarjeta-txt">Conoce nuestro trabajo<small>Video del taller</small></span>
       </a>

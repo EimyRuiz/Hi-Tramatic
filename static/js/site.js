@@ -401,7 +401,7 @@
       .from(".hero h1 .linea", { yPercent: 110, duration: 0.9, stagger: 0.12 }, "-=0.3")
       .from(".hero .lead", { y: 18, opacity: 0, duration: 0.7 }, "-=0.5")
       .from(".hero .acciones .btn", { y: 18, opacity: 0, duration: 0.6, stagger: 0.1 }, "-=0.45")
-      .from(".hero-barra > *", { y: 16, opacity: 0, duration: 0.6, stagger: 0.08 }, "-=0.35")
+      .from(".hero-barra", { y: 16, opacity: 0, duration: 0.6, stagger: 0.08 }, "-=0.35")
       .from(".hero-foto > *", { scale: 1.06, opacity: 0, duration: 1.4, ease: "power2.out" }, 0.1);
 
     // El logo sigue un poco al mouse (solo con mouse, no en pantallas táctiles)
